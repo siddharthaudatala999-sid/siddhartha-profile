@@ -123,3 +123,191 @@ a {
     animation: none !important;
   }
 }
+
+/* ---- PR 2: header, nav, sections ---- */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+section[id] {
+  scroll-margin-top: 4rem;
+}
+.btn-icon {
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover {
+  color: var(--fg);
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hairline {
+  border: 1px solid var(--border);
+}
+
+/* Sticky nav: solid ~95% surface + hairline, deliberately no backdrop-filter (D2). */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin-top: 1.25rem;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.nav-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.nav-link:hover {
+  color: var(--fg);
+}
+.nav-link[aria-current='true'] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+.nav-contact {
+  color: var(--fg);
+  margin-left: 0.25rem;
+}
+
+/* "Currently building" badge (D3): one grid cell, so zero layout shift; single 4.5s cycle. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.badge-prefix {
+  color: var(--muted);
+}
+.badge-cell {
+  display: inline-grid;
+  font-weight: 600;
+}
+.badge-cell > * {
+  grid-area: 1 / 1;
+}
+.badge-anim {
+  display: grid;
+}
+.badge-anim > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.badge-final a {
+  color: var(--fg);
+  text-decoration: none;
+}
+.badge-final a:hover {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .badge-item {
+    animation: badge-item 1.3s ease forwards;
+  }
+  .badge-item:nth-child(2) {
+    animation-delay: 1.3s;
+  }
+  .badge-item:nth-child(3) {
+    animation-delay: 2.6s;
+  }
+  .badge-final {
+    animation: badge-final 0.6s linear 3.9s both;
+  }
+}
+/* Visibility (not opacity) keeps text at full contrast the whole cycle; axe never sees a half-faded state. */
+@keyframes badge-item {
+  0% { visibility: visible; transform: translateY(5px); }
+  18%, 82% { visibility: visible; transform: none; }
+  100% { visibility: hidden; transform: translateY(-5px); }
+}
+@keyframes badge-final {
+  0%, 99.9% { visibility: hidden; }
+  100% { visibility: visible; }
+}
+
+/* Timeline */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 1px solid var(--border);
+}
+.timeline > li {
+  position: relative;
+  padding-bottom: 1.75rem;
+}
+.timeline > li:last-child {
+  padding-bottom: 0;
+}
+.timeline > li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.25rem - 4px);
+  top: 0.55rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1.5px solid var(--accent);
+}
+.chip {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--fg);
+}

@@ -1,0 +1,21 @@
+---
+const links = [
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'how-i-build', label: 'How I Build' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'writing', label: 'Writing' },
+];
+---
+
+<nav aria-label="Sections" class="site-nav" data-spy>
+  <div class="mx-auto flex max-w-[780px] items-center gap-1 px-2 sm:px-5">
+    <div class="nav-scroll" data-spy-scroller>
+      {links.map((l) => <a class="nav-link" href={`#${l.id}`} data-spy-link={l.id}>{l.label}</a>)}
+    </div>
+    <a class="nav-link nav-contact" href="#contact" data-spy-link="contact">Contact</a>
+    <button type="button" class="btn btn-icon btn-ghost" data-theme-toggle aria-pressed="false" aria-label="Theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</nav>

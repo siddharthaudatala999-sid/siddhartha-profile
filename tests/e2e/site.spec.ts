@@ -118,3 +118,107 @@ test('zero third-party requests on initial load', async ({ page, baseURL }) => {
 test('404 page returns 404 status', async ({ request }) => {
   expect((await request.get('/does-not-exist/')).status()).toBe(404);
 });
+
+test.describe('PR 2: header, nav and sections', () => {
+  test('375x667: both CTAs, icon buttons and the sticky nav are above the fold', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    for (const loc of [
+      page.getByRole('link', { name: 'Book a call' }),
+      page.getByRole('link', { name: 'LinkedIn', exact: true }),
+      page.getByRole('link', { name: 'GitHub' }),
+      page.getByRole('link', { name: 'Email', exact: true }),
+      page.getByRole('navigation', { name: 'Sections' }),
+    ]) {
+      await expect(loc).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test('cover image is eager with high fetch priority', async ({ page }) => {
+    await page.goto('/');
+    const cover = page.locator('header img').first();
+    await expect(cover).toHaveAttribute('loading', 'eager');
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
+  });
+
+  test('external links use rel="noopener noreferrer"', async ({ page }) => {
+    await page.goto('/');
+    const rels = await page.locator('#writing a').evaluateAll((as) => as.map((a) => a.getAttribute('rel')));
+    expect(rels.length).toBeGreaterThan(0);
+    for (const r of rels) expect(r).toBe('noopener noreferrer');
+  });
+
+  test('nav has 5 section links + Contact, no backdrop-filter, sticky', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    await expect(nav.locator('a')).toHaveText(['About', 'Projects', 'How I Build', 'Experience', 'Writing', 'Contact']);
+    const css = await nav.evaluate((el) => ({ f: getComputedStyle(el).backdropFilter, p: getComputedStyle(el).position }));
+    expect(css.f).toBe('none');
+    expect(css.p).toBe('sticky');
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect(nav).toBeInViewport();
+  });
+
+  test('scrollspy sets aria-current="true" on exactly one link', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    for (const id of ['experience', 'writing', 'about']) {
+      await page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' }), id);
+      await expect(nav.locator(`a[data-spy-link="${id}"]`)).toHaveAttribute('aria-current', 'true');
+      await expect(nav.locator('[aria-current="true"]')).toHaveCount(1);
+    }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(nav.locator('a[data-spy-link="contact"]')).toHaveAttribute('aria-current', 'true');
+    // The active link is scrolled into the visible part of the scroller.
+    await page.evaluate(() => document.getElementById('writing')!.scrollIntoView({ behavior: 'instant' }));
+    await expect(nav.locator('a[data-spy-link="writing"]')).toBeInViewport({ ratio: 1 });
+  });
+
+  test('nav anchors resolve to existing sections', async ({ page }) => {
+    await page.goto('/');
+    const hrefs = await page.locator('nav[aria-label="Sections"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    for (const h of hrefs) await expect(page.locator(h)).toHaveCount(1);
+  });
+
+  test('badge: single ≤4.5s cycle settles on the static summary', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const info = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('.badge-item, .badge-final')];
+      const end = (e: Element) => {
+        const s = getComputedStyle(e);
+        return parseFloat(s.animationDelay) + parseFloat(s.animationDuration);
+      };
+      return { ends: els.map(end), iter: els.map((e) => getComputedStyle(e).animationIterationCount), fill: els.map((e) => getComputedStyle(e).animationFillMode) };
+    });
+    expect(Math.max(...info.ends)).toBeLessThanOrEqual(4.5);
+    expect(new Set(info.iter)).toEqual(new Set(['1']));
+    for (const f of info.fill) expect(['forwards', 'both']).toContain(f);
+    await expect(page.locator('.badge-final')).toHaveCSS('visibility', 'visible', { timeout: 6000 });
+    await expect(page.locator('.badge-final')).toHaveText(/Nirman\s*·\s*Artha AI\s*·\s*Niyat/);
+    await expect(page.locator('.badge-anim')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('badge: static under prefers-reduced-motion, no layout shift, one line at 320px', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    await expect(page.locator('.badge-final')).toHaveCSS('visibility', 'visible');
+    await expect(page.locator('.badge-item').first()).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.badge-final')).toHaveCSS('animation-name', 'none');
+    const h = await page.locator('.badge').evaluate((el) => el.getBoundingClientRect().height);
+    expect(h).toBe(30);
+  });
+
+  for (const theme of THEMES) {
+    test(`axe (full page scrolled, ${theme}) incl. sticky nav`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.setViewportSize({ width: 375, height: 667 });
+      await page.goto('/');
+      await page.evaluate(() => document.getElementById('experience')!.scrollIntoView({ behavior: 'instant' }));
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+    });
+  }
+});
