@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,6 +11,15 @@ const files = distFiles();
 const textFiles = files.filter((f) => TEXT_EXT.test(f));
 const html = files.filter((f) => f.endsWith('.html'));
 const rel = (f: string) => f.slice(dist.length);
+const LD_OPEN = /<script\b[^>]*type="application\/ld\+json"[^>]*>/;
+const LD_BLOCK = /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
+const jsonLd = (t: string) => [...t.matchAll(LD_BLOCK)].map((m) => m[1]!);
+/** Remove <style> and executable <script> (keep JSON-LD) so phone scans see data blocks. */
+const stripCode = (t: string) =>
+  t.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script\b([^>]*)>[\s\S]*?<\/script>/g, (all, attrs: string) => (/ld\+json/.test(attrs) ? all : ''));
+/** Inline executable scripts only (JSON-LD is an inert data block: no CSP hash, not JS). */
+const inlineScripts = (t: string) =>
+  [...t.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter((m) => !/ld\+json/.test(m[1]!)).map((m) => m[2]!);
 
 describe('dist/ compliance scan', () => {
   it('has pages', () => {
@@ -19,7 +29,8 @@ describe('dist/ compliance scan', () => {
   it('contains no phone number in HTML/JSON-LD/sitemap/text', () => {
     // Markup attributes can hold digit runs (hashes); scan visible-ish text of document formats.
     const docs = textFiles.filter((f) => /\.(html|xml|json|txt|webmanifest)$/.test(f));
-    const hits = docs.filter((f) => PHONE_REGEX.test(read(f).replace(/<(script|style)[\s\S]*?<\/\1>/g, '')));
+    // Executable scripts/styles are stripped (digit runs in hashes); JSON-LD blocks are data and ARE scanned.
+    const hits = docs.filter((f) => PHONE_REGEX.test(stripCode(read(f))));
     expect(hits.map(rel)).toEqual([]);
   });
 
@@ -127,9 +138,7 @@ describe('resume.pdf', () => {
 describe('JS budget & headers', () => {
   it('first-party JS (files + inline) is <= 10KB gzip', () => {
     const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f));
-    const inline = html.flatMap((f) =>
-      [...read(f).matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => Buffer.from(m[1]!)),
-    );
+    const inline = html.flatMap((f) => inlineScripts(read(f)).map((c) => Buffer.from(c)));
     const total = [...js, ...new Map(inline.map((b) => [b.toString(), b])).values()].reduce((n, b) => n + gzipSync(b).length, 0);
     expect(total).toBeLessThanOrEqual(10 * 1024);
   });
@@ -139,12 +148,11 @@ describe('JS budget & headers', () => {
   });
 
   it('_headers CSP hashes match every inline script and has no unsafe-inline', async () => {
-    const { createHash } = await import('node:crypto');
     const headers = read(join(dist, '_headers'));
     expect(headers).not.toMatch(/unsafe-inline|unsafe-eval/);
     for (const f of html) {
-      for (const m of read(f).matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-        const h = `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`;
+      for (const code of inlineScripts(read(f))) {
+        const h = `'sha256-${createHash('sha256').update(code).digest('base64')}'`;
         expect(headers, rel(f)).toContain(h);
       }
       expect(read(f)).not.toMatch(/<style\b|\sstyle=/);
@@ -159,5 +167,149 @@ describe('JS budget & headers', () => {
     const t = read(join(dist, 'index.html'));
     expect(t).toContain('<meta name="color-scheme" content="light dark">');
     expect(t).toMatch(/rel="preload"[^>]*as="font"|as="font"[^>]*rel="preload"/);
+  });
+});
+
+describe('PR 4: OG images', () => {
+  const slugs = ['home', 'covalenbridge', 'nirman', 'artha-ai', 'niyat'];
+  const MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  it.each(slugs)('og/%s.png is a 1200x630 PNG under 300KB', (slug) => {
+    const png = readFileSync(join(dist, `og/${slug}.png`));
+    expect(png.subarray(0, 8).equals(MAGIC)).toBe(true);
+    expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+    expect(png.length).toBeLessThan(300 * 1024);
+  });
+
+  it('emits exactly the five OG images', () => {
+    expect(files.filter((f) => f.includes('/og/')).map(rel).sort()).toEqual(slugs.map((s) => `/og/${s}.png`).sort());
+  });
+
+  it('every page references its own content-hashed OG image (v = sha256 of the PNG bytes)', () => {
+    const pages: [string, string][] = [['index.html', 'home'], ...slugs.slice(1).map((s): [string, string] => [`projects/${s}/index.html`, s])];
+    for (const [page, slug] of pages) {
+      const t = read(join(dist, page));
+      const png = readFileSync(join(dist, `og/${slug}.png`));
+      const v = createHash('sha256').update(png).digest('hex').slice(0, 10);
+      const url = `https://siddharthaudatala.com/og/${slug}.png?v=${v}`;
+      expect(t, page).toContain(`<meta property="og:image" content="${url}">`);
+      expect(t, page).toContain(`<meta name="twitter:image" content="${url}">`);
+    }
+  });
+});
+
+describe('PR 4: SEO meta', () => {
+  const pages: [string, string][] = [['index.html', '/'], ...['covalenbridge', 'nirman', 'artha-ai', 'niyat'].map((s): [string, string] => [`projects/${s}/index.html`, `/projects/${s}/`])];
+  it.each(pages)('%s has canonical == final URL and full og/twitter tags', (page, path) => {
+    const t = read(join(dist, page));
+    const url = `https://siddharthaudatala.com${path}`;
+    expect(t).toContain(`<link rel="canonical" href="${url}">`);
+    expect(t).toContain(`<meta property="og:url" content="${url}">`);
+    expect(t.match(/<link rel="canonical"/g)?.length).toBe(1);
+    for (const needle of [
+      '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:type"', '<meta property="og:site_name"',
+      '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:type" content="image/png">', '<meta name="twitter:card" content="summary_large_image">',
+    ]) expect(t, needle).toContain(needle);
+    expect(t).toMatch(/<meta property="og:image:alt" content="[^"]{5,}">/);
+    expect(t).toMatch(/<meta name="description" content="[^"]+">/);
+    expect(t).not.toContain('noindex');
+    // zero redirects: canonical uses the trailing-slash form the directory output serves.
+    expect(files).toContain(join(dist, page));
+  });
+
+  it('404 is noindex with no canonical/OG', () => {
+    const t = read(join(dist, '404.html'));
+    expect(t).toContain('<meta name="robots" content="noindex">');
+    expect(t).not.toContain('rel="canonical"');
+    expect(t).not.toContain('og:image');
+  });
+
+  it('sitemap.xml lists exactly the 5 indexable final URLs', () => {
+    const xml = read(join(dist, 'sitemap.xml'));
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/);
+    expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(pages.map(([, p]) => `https://siddharthaudatala.com${p}`));
+    expect(xml).not.toContain('404');
+  });
+
+  it('robots.txt allows crawling and points at the sitemap', () => {
+    const txt = read(join(dist, 'robots.txt'));
+    expect(txt).toContain('User-agent: *');
+    expect(txt).toContain('Allow: /');
+    expect(txt).toContain('Sitemap: https://siddharthaudatala.com/sitemap.xml');
+    expect(txt).not.toMatch(/Disallow:\s*\/\s*$/m);
+  });
+});
+
+describe('PR 4: JSON-LD hygiene', () => {
+  const blocks = html.flatMap((f) => jsonLd(read(f)).map((b) => ({ f: rel(f), b })));
+  const walkJson = (v: unknown, visit: (k: string, val: unknown) => void) => {
+    if (Array.isArray(v)) v.forEach((x) => walkJson(x, visit));
+    else if (v && typeof v === 'object') for (const [k, val] of Object.entries(v)) { visit(k, val); walkJson(val, visit); }
+  };
+
+  it('homepage has exactly one valid Person block; no other page has JSON-LD', () => {
+    expect(blocks.map((b) => b.f)).toEqual(['/index.html']);
+    const data = JSON.parse(blocks[0]!.b);
+    expect(data['@context']).toBe('https://schema.org');
+    expect(data['@type']).toBe('Person');
+    expect(data.name).toBe('Siddhartha Udatala');
+    expect(data.url).toBe('https://siddharthaudatala.com/');
+    expect(data.image).toMatch(/^https:\/\/siddharthaudatala\.com\/og\/home\.png\?v=[0-9a-f]{10}$/);
+  });
+
+  it('has no email/telephone keys, no phone/email/mailto/tel values', () => {
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const { b } of blocks) {
+      walkJson(JSON.parse(b), (k, v) => {
+        expect(k.toLowerCase()).not.toMatch(/^(email|telephone|faxnumber|contactpoint)$/);
+        if (typeof v === 'string') {
+          expect(v).not.toMatch(EMAIL_REGEX);
+          expect(PHONE_REGEX.test(v)).toBe(false);
+          expect(v).not.toMatch(/^(mailto|tel):/i);
+        }
+      });
+      expect(b).not.toMatch(/hello@|mailto:|tel:/i);
+      expect(PHONE_REGEX.test(b)).toBe(false);
+    }
+  });
+
+  it('JSON-LD is part of the scans: a phone planted in a block would be caught', () => {
+    const planted = '<html><script type="application/ld+json">{"x":"+1 (416) 555-0199"}</script><script>var a=1</script></html>';
+    expect(LD_OPEN.test(planted)).toBe(true);
+    expect(PHONE_REGEX.test(stripCode(planted))).toBe(true);
+    expect(stripCode('<script>var a="+1 (416) 555-0199"</script>')).toBe('');
+  });
+});
+
+describe('PR 4: analytics is a no-op without a token', () => {
+  it('no beacon, no third-party hosts in HTML or CSP (default build)', () => {
+    if (process.env.PUBLIC_CF_ANALYTICS_TOKEN) return; // token builds are covered by the CSP assertions below
+    for (const f of html) expect(read(f), rel(f)).not.toMatch(/cloudflareinsights|data-cf-beacon/);
+    expect(read(join(dist, '_headers'))).not.toContain('cloudflareinsights');
+  });
+  it('with a token: beacon is a same-document external script and the CSP allows exactly its hosts', () => {
+    if (!process.env.PUBLIC_CF_ANALYTICS_TOKEN) return;
+    const headers = read(join(dist, '_headers'));
+    expect(headers).toContain('script-src \'self\'');
+    expect(headers).toMatch(/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+    expect(headers).toMatch(/connect-src 'self' https:\/\/cloudflareinsights\.com/);
+    expect(read(join(dist, 'index.html'))).toContain('src="https://static.cloudflareinsights.com/beacon.min.js"');
+  });
+});
+
+describe('PR 4: How I build diagram markup', () => {
+  const t = read(join(dist, 'index.html'));
+  const section = /<section id="how-i-build"[\s\S]*?<\/section>/.exec(t)![0];
+  it('has the five team nodes in order and the five loop steps as semantic lists', () => {
+    expect([...section.matchAll(/<p class="flow-label">([^<]+)</g)].map((m) => m[1])).toEqual(['Siddhu', 'Neon / Niyat', 'Claude Opus', 'Claude Sonnet', 'Cheaper models']);
+    expect([...section.matchAll(/<\/span>([A-Z][a-z]+)<\/p><p class="loop-note"/g)].map((m) => m[1])).toEqual(['Debate', 'Consensus', 'Build', 'Review', 'Merge']);
+    expect(section.match(/<ol class="flow/g)?.length).toBe(1);
+  });
+  it('connectors are decorative inline SVG (aria-hidden, token-coloured, no <img>)', () => {
+    expect(section.match(/<svg class="conn"[^>]*aria-hidden="true"/g)?.length).toBe(4);
+    expect(section).not.toMatch(/<img|<image|fill="#|stroke="#/);
   });
 });

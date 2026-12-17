@@ -1,12 +1,25 @@
 ---
 import '../styles/global.css';
 import { themeInitScript } from '../lib/theme-script';
+import { jsonLdString, ogImageUrl, personJsonLd } from '../lib/seo';
+import type { OgSlug } from '../lib/og';
 
 interface Props {
   title: string;
   description: string;
+  /** Which build-time OG image to use. Omit for pages that should not be shared/indexed (404). */
+  ogSlug?: OgSlug;
+  /** Emit the Person JSON-LD (homepage only). */
+  person?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, ogSlug, person = false } = Astro.props;
+const site = Astro.site!;
+// Canonical == the final served URL (trailingSlash: 'always', directory output): zero redirect hops.
+const canonical = ogSlug ? new URL(Astro.url.pathname, site).href : undefined;
+const image = ogSlug ? await ogImageUrl(ogSlug, site) : undefined;
+const jsonLd = person && image ? jsonLdString(await personJsonLd(site, image)) : undefined;
+// Cloudflare Web Analytics: no-op (no tag, no CSP entry, no request) unless a token is set at build time.
+const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
 ---
 
 <!doctype html>
@@ -18,12 +31,42 @@ const { title, description } = Astro.props;
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!ogSlug && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      image && (
+        <>
+          <meta property="og:type" content={person ? 'profile' : 'article'} />
+          <meta property="og:site_name" content="Siddhartha Udatala" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content="en_CA" />
+          <meta property="og:image" content={image} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${title} - preview card`} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={image} />
+          <meta name="twitter:image:alt" content={`${title} - preview card`} />
+        </>
+      )
+    }
+    {jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
     <slot />
+    {
+      cfToken && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })} />
+      )
+    }
     <script>
       import '../scripts/theme-toggle';
       import '../scripts/scrollspy';

@@ -130,17 +130,24 @@ projects:
       next: "[MOCK] Describe what comes next."
 
 howIBuild:
+  intro: "A small AI team with clear roles. I decide, the agents debate and build, and nothing merges without a review."
   nodes:
-    - { id: "founder", label: "Siddhu", role: "Decides what gets built" }
-    - { id: "po", label: "Neon / Niyat", role: "Product owner and orchestrator" }
+    - { id: "founder", label: "Siddhu", role: "Founder. Decisions and merges" }
+    - { id: "po", label: "Neon / Niyat", role: "Product owner and UX lead" }
     - { id: "lead", label: "Claude Opus", role: "Tech lead and reviewer" }
     - { id: "dev", label: "Claude Sonnet", role: "Developer" }
-    - { id: "small", label: "Smaller models", role: "Small, well-scoped tasks" }
+    - { id: "small", label: "Cheaper models", role: "Small and batch tasks" }
   flow:
     - { from: "founder", to: "po" }
     - { from: "po", to: "lead" }
     - { from: "lead", to: "dev" }
     - { from: "dev", to: "small" }
+  loop:
+    - { label: "Debate", note: "Options argued out in the open" }
+    - { label: "Consensus", note: "One written decision" }
+    - { label: "Build", note: "Small, reviewable slices" }
+    - { label: "Review", note: "Line-by-line before merge" }
+    - { label: "Merge", note: "Only I press the button" }
 
 experience:
   - role: "Gen AI Engineer"

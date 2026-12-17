@@ -423,3 +423,147 @@ section[id] {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+/* ---- PR 4: "How I build" diagram ---- */
+.how {
+  --gap: 2.75rem;
+}
+.flow,
+.loop {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flow {
+  display: grid;
+  gap: var(--gap);
+  max-width: 28rem;
+  margin-inline: auto;
+}
+.flow-node {
+  position: relative;
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.flow-node[data-node='founder'] {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+.flow-index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.flow-label {
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.flow-role {
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+/* Connector: vertical arrow in the gap below a node (rotated to point right on desktop). */
+.conn {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin: calc((var(--gap) - 24px) / 2) 0 0 -12px;
+  color: var(--muted);
+}
+.conn path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.conn .conn-head {
+  stroke: var(--accent);
+}
+
+.loop {
+  display: grid;
+  gap: 0;
+  margin-left: 0.25rem;
+  border-left: 1px solid var(--border);
+}
+.loop-step {
+  position: relative;
+  padding: 0 0 1.25rem 1.5rem;
+}
+.loop-step:last-child {
+  padding-bottom: 0;
+}
+.loop-dot {
+  position: absolute;
+  left: -5px;
+  top: 0.5rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1.5px solid var(--accent);
+}
+.loop-label {
+  font-weight: 600;
+}
+.loop-n {
+  margin-right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.loop-note {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.loop-repeat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.loop-repeat svg {
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 1024px) {
+  .flow {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem;
+    max-width: none;
+  }
+  .conn {
+    left: 100%;
+    top: 50%;
+    margin: -12px 0 0 calc((2rem - 24px) / 2);
+    transform: rotate(-90deg);
+  }
+  .loop {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem;
+    margin-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .loop-step {
+    padding: 1.25rem 0 0;
+  }
+  .loop-dot {
+    left: 0;
+    top: -5px;
+  }
+}

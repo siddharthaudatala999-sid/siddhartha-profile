@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import SectionNav from '../components/SectionNav.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import HowIBuild from '../components/HowIBuild.astro';
 import CaseStudyDialog from '../components/CaseStudyDialog.astro';
 import { external, formatDay, formatMonth } from '../lib/format';
 
@@ -14,7 +15,7 @@ const href = (url: string) => (external(url) ? url : '#contact');
 const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as const;
 ---
 
-<BaseLayout title={`${profile.name} - Gen AI engineer, Toronto`} description={profile.headline}>
+<BaseLayout title={`${profile.name} - Gen AI engineer, Toronto`} description={profile.headline} ogSlug="home" person>
   <Header profile={profile} />
   <SectionNav />
   <main id="main" class="mx-auto max-w-[960px] px-5">
@@ -63,14 +64,7 @@ const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as c
       </ul>
     </section>
 
-    <section id="how-i-build" class="measure py-14 sm:py-20" aria-labelledby="how-h">
-      <h2 id="how-h" class="text-2xl font-semibold">How I Build</h2>
-      <ol class="mt-5 space-y-2 text-muted">
-        {howIBuild.nodes.map((n) => (
-          <li><span class="font-semibold text-fg">{n.label}</span> · {n.role}</li>
-        ))}
-      </ol>
-    </section>
+    <HowIBuild data={howIBuild} />
 
     <section id="experience" class="measure py-14 sm:py-20" aria-labelledby="exp-h">
       <h2 id="exp-h" class="text-2xl font-semibold">Experience</h2>

@@ -33,7 +33,7 @@ for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/\bsrc=/.test(m[1])) continue;
-    if (/type="(?:application\/ld\+json|application\/json)"/.test(m[1])) continue;
+    if (/type="(?:application\/ld\+json|application\/json)"/.test(m[1])) continue; // data blocks, not executed
     hashes.add(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
   }
   if (/<style\b/i.test(html)) problems.push(`${file}: inline <style> would need 'unsafe-inline'`);
@@ -44,13 +44,15 @@ if (problems.length) {
   process.exit(1);
 }
 
+// Cloudflare Web Analytics is allowlisted only when the beacon is actually built in.
+const analytics = Boolean(process.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim());
 const csp = [
   "default-src 'none'",
-  `script-src 'self' ${[...hashes].join(' ')}`.trim(),
+  `script-src 'self' ${[...hashes].join(' ')}${analytics ? ' https://static.cloudflareinsights.com' : ''}`.trim(),
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${analytics ? ' https://cloudflareinsights.com' : ''}`,
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'self'",
