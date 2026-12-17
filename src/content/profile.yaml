@@ -154,7 +154,7 @@ howIBuild:
 experience:
   - role: "Gen AI Engineer"
     org: "TCS"
-    client: "RBC, RBISWEB"
+    client: "[MOCK] A major Canadian bank"
     start: "2026-05"
     end: null
     bullets:

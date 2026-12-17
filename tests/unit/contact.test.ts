@@ -147,6 +147,19 @@ describe('POST /api/contact', () => {
     expect(r.status).toBe(502);
     expect(await body(r)).toEqual({ ok: false, error: 'delivery' });
   });
+
+  it('logs delivery failures without PII', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const s = setup();
+    s.binding.send.mockRejectedValue(new Error('boom'));
+    await handle(post({ ...valid, token: 't' }), s.env, s.deps);
+    expect(spy).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(spy.mock.calls);
+    expect(logged).toContain('boom');
+    expect(logged).not.toContain(valid.email);
+    expect(logged).not.toContain(valid.name);
+    spy.mockRestore();
+  });
 });
 
 describe('buildMime', () => {
@@ -154,7 +167,17 @@ describe('buildMime', () => {
     const raw = buildMime({ to: 'a@b.co\r\nBcc: x@y.z', name: 'Eve\r\nBcc: v@x.y', email: 'e@x.co', topic: 'general', message: 'hi there friend' });
     const head = raw.split('\r\n\r\n')[0]!.split('\r\n');
     expect(head.filter((l) => /^bcc:/i.test(l))).toEqual([]);
-    expect(head.find((l) => l.startsWith('Reply-To:'))).toBe('Reply-To: Eve Bcc: v@x.y <e@x.co>');
+    expect(head.find((l) => l.startsWith('Reply-To:'))).toBe('Reply-To: "Eve Bcc: v@x.y" <e@x.co>');
+  });
+  it('quotes and escapes RFC 5322 specials in Reply-To display names', () => {
+    const reply = (name: string) =>
+      buildMime({ to: 'a@b.co', name, email: 'j@x.co', topic: 'general', message: 'hi there friend' })
+        .split('\r\n')
+        .find((l) => l.startsWith('Reply-To:'));
+    expect(reply('John Smith: CTO')).toBe('Reply-To: "John Smith: CTO" <j@x.co>');
+    expect(reply('Smith, John (Acme) <x>')).toBe('Reply-To: "Smith, John (Acme) <x>" <j@x.co>');
+    expect(reply('Dr. J; "Jay" \\ Smith')).toBe('Reply-To: "Dr. J; \\"Jay\\" \\\\ Smith" <j@x.co>');
+    expect(reply('John Smith')).toBe('Reply-To: John Smith <j@x.co>');
   });
   it('encodes non-ASCII subjects (RFC 2047) and bodies as UTF-8 base64', () => {
     const raw = buildMime({ to: 'a@b.co', name: 'Zoë', email: 'z@x.co', topic: 'general', message: 'héllo wörld ✓ long enough' });

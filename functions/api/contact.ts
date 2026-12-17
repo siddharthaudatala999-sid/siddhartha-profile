@@ -58,10 +58,16 @@ export function topicLabel(value: string) {
   return TOPICS.find((t) => t.value === value)?.label ?? value;
 }
 
+/** RFC 5322 display-name: quoted-string when it holds specials, RFC 2047 encoded-word when non-ASCII. */
+export function formatDisplayName(name: string) {
+  if (!/^[\x00-\x7f]*$/.test(name)) return `=?UTF-8?B?${b64(name)}?=`;
+  if (/[:;@(),<>"\\.[\]]/.test(name)) return `"${name.replace(/[\\"]/g, '\\$&')}"`;
+  return name;
+}
+
 export function buildMime(opts: { to: string; name: string; email: string; topic: string; message: string; now?: Date; id?: string }) {
   const name = clean(opts.name);
-  const display = name.replace(/[<>",]/g, '');
-  const replyName = /^[\x00-\x7f]*$/.test(display) ? display : `=?UTF-8?B?${b64(display)}?=`;
+  const replyName = formatDisplayName(name);
   const subject = `[siddharthaudatala.com] ${topicLabel(opts.topic)}: ${name}`;
   const lines = [
     `From: ${FROM_NAME} <${FROM_ADDRESS}>`,
@@ -150,7 +156,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     });
     if (!res.ok) throw new Error(`resend ${res.status}`);
     return json({ ok: true, mode: 'live' });
-  } catch {
+  } catch (err) {
+    // Non-PII: error class/message only (never visitor name, email or message).
+    console.error('contact: delivery failed', err instanceof Error ? `${err.name}: ${err.message}` : 'unknown');
     return json({ ok: false, error: 'delivery' }, 502);
   }
 }
