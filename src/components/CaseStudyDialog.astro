@@ -1,0 +1,23 @@
+---
+// Progressive enhancement: the case study is already in the HTML; JS only upgrades the card link to open it.
+import CaseStudy from './CaseStudy.astro';
+import type { CollectionEntry } from 'astro:content';
+
+type Project = CollectionEntry<'profile'>['data']['projects'][number];
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<dialog id={`cs-${project.slug}`} class="cs-dialog" data-project={project.slug} aria-labelledby={`cs-${project.slug}-h`}>
+  <div class="cs-bar">
+    <span class="eyebrow">{project.name}</span>
+    <button type="button" class="btn btn-icon btn-ghost" data-close aria-label="Close case study">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="cs-body">
+    <CaseStudy project={project} variant="dialog" />
+  </div>
+</dialog>

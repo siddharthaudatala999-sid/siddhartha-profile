@@ -1,0 +1,53 @@
+---
+// One case-study body, rendered twice: as the /projects/<slug>/ page and inside the homepage <dialog>.
+import { DISCLAIMER } from '../lib/compliance';
+import type { CollectionEntry } from 'astro:content';
+
+type Project = CollectionEntry<'profile'>['data']['projects'][number];
+interface Props {
+  project: Project;
+  variant: 'page' | 'dialog';
+}
+const { project: p, variant } = Astro.props;
+const page = variant === 'page';
+const Title = page ? 'h1' : 'h2';
+const Sub = page ? 'h2' : 'h3';
+const titleId = `cs-${p.slug}-h`;
+const sections = [
+  { label: 'Problem', body: p.caseStudy.problem },
+  { label: 'Approach', body: p.caseStudy.approach },
+  { label: 'What I learned', body: p.caseStudy.learned },
+  { label: 'What’s next', body: p.caseStudy.next },
+];
+---
+
+<article class="case-study" aria-labelledby={page ? undefined : titleId}>
+  {page && <a class="back-link" href="/">← Back to home</a>}
+  <p class="eyebrow mt-6 first:mt-0">Case study</p>
+  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <Title id={titleId} tabindex={page ? undefined : -1} class="text-3xl font-semibold leading-tight">{p.name}</Title>
+    <span class="stage" data-stage={p.stage}>{p.stage}</span>
+  </div>
+  <p class="mt-3 text-lg text-muted">{p.problem}</p>
+  {p.financial && <p class="disclaimer mt-4" data-disclaimer>{DISCLAIMER}</p>}
+
+  <div class="mt-8 space-y-7">
+    {sections.map((s) => (
+      <section>
+        <Sub class="eyebrow">{s.label}</Sub>
+        <p class="mt-2">{s.body}</p>
+      </section>
+    ))}
+  </div>
+
+  <ul class="mt-8 flex flex-wrap gap-2" aria-label={`${p.name} stack`}>
+    {p.stack.map((s) => <li class="chip">{s}</li>)}
+  </ul>
+
+  <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+    <a class="btn btn-primary" href={page ? '/#contact' : '#contact'} data-topic={p.slug}>
+      {p.ctaType === 'talk' ? 'Talk to me about this' : 'Get in touch'}
+    </a>
+    {page && <a class="btn" href="/#projects">All projects</a>}
+  </div>
+</article>

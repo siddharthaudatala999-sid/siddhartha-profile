@@ -311,3 +311,115 @@ section[id] {
   font-size: 0.75rem;
   color: var(--fg);
 }
+
+/* ---- PR 3: projects, case study, dialog ---- */
+.measure {
+  max-width: 780px;
+  margin-inline: auto;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 150ms ease;
+}
+.project-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+/* 16:9 slot reserved up front: zero layout shift when the image loads. */
+.preview {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.stage {
+  flex: none;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--accent);
+}
+.metric {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.disclaimer {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.back-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Native dialog: bottom sheet below 640px, centered card above. Pure CSS. */
+.cs-dialog {
+  position: fixed;
+  inset: auto 0 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+.cs-dialog::backdrop {
+  background: rgb(9 9 11 / 0.6);
+}
+@media (min-width: 640px) {
+  .cs-dialog {
+    inset: 0;
+    width: min(640px, calc(100% - 2rem));
+    margin: auto;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 16px;
+  }
+}
+.cs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.cs-body {
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}

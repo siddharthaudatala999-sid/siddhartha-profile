@@ -51,6 +51,53 @@ describe('dist/ compliance scan', () => {
   });
 });
 
+describe('PR 3: projects and case-study routes', () => {
+  const slugs = ['covalenbridge', 'nirman', 'artha-ai', 'niyat'];
+  const home = read(join(dist, 'index.html'));
+
+  it('prerenders all four /projects/<slug>/ routes with title and one h1', () => {
+    for (const s of slugs) {
+      const f = join(dist, `projects/${s}/index.html`);
+      expect(files, s).toContain(f);
+      const t = read(f);
+      expect(t).toMatch(/<title>[^<]+case study[^<]*<\/title>/);
+      expect(t.match(/<h1[\s>]/g)?.length).toBe(1);
+      for (const h of ['Problem', 'Approach', 'What I learned', 'What’s next']) expect(t, `${s} ${h}`).toContain(h);
+      expect(t).toContain('href="/#contact"');
+      expect(t).toContain('Back to home');
+    }
+  });
+
+  it('shows the Not financial advice disclaimer exactly on Artha AI (route, card, dialog)', () => {
+    const count = (t: string) => t.split(`>${DISCLAIMER}<`).length - 1;
+    expect(count(read(join(dist, 'projects/artha-ai/index.html')))).toBe(1);
+    for (const s of slugs.filter((x) => x !== 'artha-ai')) expect(count(read(join(dist, `projects/${s}/index.html`)))).toBe(0);
+    expect(count(home)).toBe(2); // card + pre-rendered dialog
+  });
+
+  it('homepage pre-renders 4 cards and 4 labelled dialogs', () => {
+    expect(home.match(/class="project-card"/g)?.length).toBe(4);
+    for (const s of slugs) {
+      expect(home).toMatch(new RegExp(`<dialog[^>]*id="cs-${s}"[^>]*aria-labelledby="cs-${s}-h"`));
+      expect(home).toMatch(new RegExp(`<h2[^>]*id="cs-${s}-h"[^>]*tabindex="-1"`));
+      expect(home).toContain(`href="/projects/${s}/"`);
+    }
+  });
+
+  it('keeps denylisted claims out of Artha/CovalenBridge pages and the homepage Artha card', () => {
+    expect(read(join(dist, 'projects/covalenbridge/index.html')).replace(/<[^>]+>/g, ' ')).not.toMatch(COVALEN_DENYLIST);
+    expect(read(join(dist, 'projects/artha-ai/index.html')).replace(/<[^>]+>/g, ' ')).not.toMatch(ARTHA_DENYLIST);
+  });
+
+  it('dialog is progressive enhancement: CSS carries layout, no inline styles', () => {
+    const css = files.filter((f) => f.endsWith('.css')).map(read).join('');
+    expect(css).toMatch(/90dvh/);
+    expect(css).toMatch(/safe-area-inset-bottom/);
+    expect(css).toMatch(/html:has\(dialog\[open\]\)/);
+    expect(home).not.toMatch(/\sstyle=/);
+  });
+});
+
 describe('resume.pdf', () => {
   const pdf = readFileSync(join(dist, 'resume.pdf'));
   const text = pdf.toString('latin1');

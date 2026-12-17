@@ -1,0 +1,21 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseStudy from '../../components/CaseStudy.astro';
+
+export async function getStaticPaths() {
+  const entry = await getEntry('profile', 'profile');
+  if (!entry) throw new Error('profile.yaml entry missing');
+  return entry.data.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project, owner: entry.data.profile.name },
+  }));
+}
+const { project, owner } = Astro.props;
+---
+
+<BaseLayout title={`${project.name} case study - ${owner}`} description={project.problem}>
+  <main id="main" class="mx-auto max-w-[780px] px-5 py-12 sm:py-16">
+    <CaseStudy project={project} variant="page" />
+  </main>
+</BaseLayout>
