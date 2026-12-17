@@ -123,11 +123,12 @@ test.describe('PR 2: header, nav and sections', () => {
   test('375x667: both CTAs, icon buttons and the sticky nav are above the fold', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
+    const banner = page.getByRole('banner'); // the footer repeats the social icons
     for (const loc of [
-      page.getByRole('link', { name: 'Book a call' }),
-      page.getByRole('link', { name: 'LinkedIn', exact: true }),
-      page.getByRole('link', { name: 'GitHub' }),
-      page.getByRole('link', { name: 'Email', exact: true }),
+      banner.getByRole('link', { name: 'Book a call' }),
+      banner.getByRole('link', { name: 'LinkedIn', exact: true }),
+      banner.getByRole('link', { name: 'GitHub' }),
+      banner.getByRole('link', { name: 'Email', exact: true }),
       page.getByRole('navigation', { name: 'Sections' }),
     ]) {
       await expect(loc).toBeInViewport({ ratio: 1 });

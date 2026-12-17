@@ -1,0 +1,30 @@
+---
+import { getEntry } from 'astro:content';
+import { external } from '../lib/format';
+import EmailPopover from './EmailPopover.astro';
+import SocialIcon from './SocialIcon.astro';
+
+const entry = await getEntry('profile', 'profile');
+if (!entry) throw new Error('profile.yaml entry missing');
+const { profile } = entry.data;
+const link = (url: string) => (external(url) ? url : '/#contact');
+const li = profile.links.linkedin;
+const gh = profile.links.github;
+---
+
+<footer class="site-footer">
+  <div class="mx-auto flex max-w-[780px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-sm font-medium">{profile.name}</p>
+      <p class="mt-0.5 text-sm text-muted">{profile.location}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <ul class="relative flex items-center gap-1" aria-label="Social">
+        <li><a class="btn btn-icon btn-ghost" href={link(li.url)} rel="noopener noreferrer" target={external(li.url) ? '_blank' : undefined} aria-label={li.label}><SocialIcon name="linkedin" /></a></li>
+        <li><a class="btn btn-icon btn-ghost" href={link(gh.url)} rel="noopener noreferrer" target={external(gh.url) ? '_blank' : undefined} aria-label={gh.label}><SocialIcon name="github" /></a></li>
+        <li><EmailPopover alias={profile.emailAlias} id="mail-footer" placement="up" /></li>
+      </ul>
+      <a class="footer-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+    </div>
+  </div>
+</footer>

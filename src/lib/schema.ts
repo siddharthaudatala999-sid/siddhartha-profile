@@ -47,7 +47,7 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
             .min(1),
           links: z.object({ linkedin: link, github: link }).strict(),
           booking: z
-            .object({ calHandle: text, label15: text, label30: text })
+            .object({ calHandle: text, label15: text, note15: text, label30: text, note30: text })
             .strict(),
           // Never rendered raw into HTML. Assembled client-side in PR 5.
           emailAlias: z.email(),

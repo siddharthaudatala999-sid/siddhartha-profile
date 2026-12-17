@@ -1,0 +1,26 @@
+---
+import { splitEmail } from '../lib/email';
+
+interface Props {
+  alias: string;
+  /** Unique id prefix (Header and Footer each render one). */
+  id: string;
+  /** 'down' opens below the icon row (header); 'up' opens above it (footer, so the page never grows). */
+  placement?: 'down' | 'up';
+}
+const { alias, id, placement = 'down' } = Astro.props;
+const { u, d, t } = splitEmail(alias);
+---
+
+<!-- No JS: the icon is a plain link to the contact form. JS adds the popover (src/scripts/email-popover.ts). -->
+<a class="btn btn-icon" href={placement === 'up' ? '/#contact' : '#contact'} aria-label="Email" data-mail-trigger={id}>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path></svg>
+</a>
+<div class="mail-pop" id={id} data-placement={placement} data-p="mail" data-u={u} data-d={d} data-t={t} role="group" aria-label="Email address options" hidden>
+  <p class="mail-addr" data-mail-addr></p>
+  <div class="mail-actions">
+    <a class="btn btn-primary btn-sm" href="#contact" data-mail-open>Open Mail</a>
+    <button type="button" class="btn btn-sm" data-mail-copy>Copy</button>
+    <span class="mail-status" aria-live="polite" data-mail-status></span>
+  </div>
+</div>

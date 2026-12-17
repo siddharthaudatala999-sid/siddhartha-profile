@@ -28,9 +28,14 @@ if (isProduction) {
 }
 
 const hashes = new Set();
+// Third parties are allowlisted only when the built HTML actually contains them (derived, not configured twice).
+let cal = false;
+let turnstile = false;
 const problems = [];
 for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
+  if (/\sdata-cal-src="https:\/\/cal\.com\//.test(html)) cal = true;
+  if (/\sdata-sitekey="/.test(html)) turnstile = true;
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/\bsrc=/.test(m[1])) continue;
     if (/type="(?:application\/ld\+json|application\/json)"/.test(m[1])) continue; // data blocks, not executed
@@ -46,13 +51,16 @@ if (problems.length) {
 
 // Cloudflare Web Analytics is allowlisted only when the beacon is actually built in.
 const analytics = Boolean(process.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim());
+const TS = 'https://challenges.cloudflare.com';
 const csp = [
   "default-src 'none'",
-  `script-src 'self' ${[...hashes].join(' ')}${analytics ? ' https://static.cloudflareinsights.com' : ''}`.trim(),
+  `script-src 'self' ${[...hashes].join(' ')}${analytics ? ' https://static.cloudflareinsights.com' : ''}${turnstile ? ` ${TS}` : ''}`.trim(),
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${analytics ? ' https://cloudflareinsights.com' : ''}`,
+  `connect-src 'self'${analytics ? ' https://cloudflareinsights.com' : ''}${turnstile ? ` ${TS}` : ''}`,
+  // Cal.com redirects some handles to i.cal.com, and CSP is enforced on redirect targets too.
+  `frame-src ${[cal && 'https://cal.com https://*.cal.com', turnstile && TS].filter(Boolean).join(' ') || "'none'"}`,
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'self'",
@@ -76,4 +84,4 @@ out += 'https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n';
 if (allowMock) out += '/*\n  X-Robots-Tag: noindex\n'; // ALLOW_MOCK is only ever paired with noindex.
 
 writeFileSync(join(dist, '_headers'), out);
-console.log(`postbuild: wrote dist/_headers (${hashes.size} inline script hash${hashes.size === 1 ? '' : 'es'})`);
+console.log(`postbuild: wrote dist/_headers (${hashes.size} inline script hash${hashes.size === 1 ? '' : 'es'}; cal=${cal}, turnstile=${turnstile})`);

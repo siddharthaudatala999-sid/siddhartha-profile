@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Footer from '../components/Footer.astro';
 import { themeInitScript } from '../lib/theme-script';
 import { jsonLdString, ogImageUrl, personJsonLd } from '../lib/seo';
 import type { OgSlug } from '../lib/og';
@@ -62,6 +63,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
   <body class="min-h-dvh">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
     <slot />
+    <Footer />
     {
       cfToken && (
         <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })} />
@@ -70,6 +72,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
     <script>
       import '../scripts/theme-toggle';
       import '../scripts/scrollspy';
+      import '../scripts/email-popover';
+      import '../scripts/contact-topic';
     </script>
   </body>
 </html>

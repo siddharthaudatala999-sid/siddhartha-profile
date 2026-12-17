@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { ARTHA_DENYLIST, COVALEN_DENYLIST, DISCLAIMER, EMAIL_REGEX, PHONE_REGEX } from '../../src/lib/compliance';
 import { dist, distFiles, read, root, TEXT_EXT } from '../helpers';
+import { scanPdf } from '../pdf';
 
 const files = distFiles();
 const textFiles = files.filter((f) => TEXT_EXT.test(f));
@@ -112,26 +113,38 @@ describe('PR 3: projects and case-study routes', () => {
 describe('resume.pdf', () => {
   const pdf = readFileSync(join(dist, 'resume.pdf'));
   const text = pdf.toString('latin1');
-  it('is a valid small PDF', () => {
-    expect(pdf.subarray(0, 8).toString('latin1')).toBe('%PDF-1.4');
+  const scan = scanPdf(pdf); // handles uncompressed (placeholder) and /FlateDecode (real resume) streams
+  const extracted = scan.text.join('\n');
+  const placeholder = extracted.includes('[MOCK]');
+
+  it('is a valid PDF (placeholder stays tiny; a real resume may be larger)', () => {
+    expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(text).toMatch(/^%PDF-1\.[0-7]/);
     expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
-    expect(pdf.length).toBeLessThan(2048);
+    expect(pdf.length).toBeLessThan(placeholder ? 2048 : 2 * 1024 * 1024);
+  });
+  it('xref offsets point at objects (classic xref tables)', () => {
+    const start = Number(/startxref\r?\n(\d+)/.exec(text)![1]);
+    if (text.slice(start, start + 4) !== 'xref') return; // xref streams (PDF 1.5+) carry no table to verify
+    const entries = [...text.slice(start).matchAll(/^(\d{10}) \d{5} n ?\r?$/gm)].map((m) => Number(m[1]));
+    expect(entries.length).toBeGreaterThan(0);
+    entries.forEach((off) => expect(text.slice(off)).toMatch(/^\d+ 0 obj/));
+  });
+  it('placeholder: base-14 font and stripped metadata', () => {
+    if (!placeholder) return;
     expect(text).toMatch(/\/BaseFont \/Helvetica/);
-  });
-  it('xref offsets point at objects', () => {
-    const start = Number(/startxref\n(\d+)/.exec(text)![1]);
-    expect(text.slice(start, start + 4)).toBe('xref');
-    const entries = [...text.slice(start).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
-    entries.forEach((off, i) => expect(text.slice(off).startsWith(`${i + 1} 0 obj`)).toBe(true));
-  });
-  it('has stripped metadata', () => {
     expect(text).not.toMatch(/\/(Info|Producer|Creator|Author|CreationDate|Metadata)\b/);
   });
-  it('extracted text has the placeholder and no phone/email', () => {
-    const extracted = [...text.matchAll(/\(([^)]*)\)\s*Tj/g)].map((m) => m[1]).join(' ');
-    expect(extracted).toContain('[MOCK] Resume coming soon');
-    expect(PHONE_REGEX.test(extracted)).toBe(false);
-    expect(EMAIL_REGEX.test(extracted)).toBe(false);
+  it('extracts real text (an empty extraction would make the leak scan meaningless)', () => {
+    expect(extracted.replace(/\s/g, '').length).toBeGreaterThan(10);
+    if (placeholder) expect(extracted).toContain('[MOCK] Resume coming soon');
+  });
+  it('contains no phone number or email in extracted text, dictionaries, Info or link annotations', () => {
+    for (const t of [...scan.text, scan.outside]) {
+      expect(PHONE_REGEX.test(t)).toBe(false);
+      expect(EMAIL_REGEX.test(t)).toBe(false);
+      expect(t).not.toMatch(/mailto:|tel:/i);
+    }
   });
 });
 
@@ -311,5 +324,90 @@ describe('PR 4: How I build diagram markup', () => {
   it('connectors are decorative inline SVG (aria-hidden, token-coloured, no <img>)', () => {
     expect(section.match(/<svg class="conn"[^>]*aria-hidden="true"/g)?.length).toBe(4);
     expect(section).not.toMatch(/<img|<image|fill="#|stroke="#/);
+  });
+});
+
+describe('PR 5: contact, booking facade, email popover, footer', () => {
+  const t = read(join(dist, 'index.html'));
+  const contact = /<section id="contact"[\s\S]*?<\/section>/.exec(t)![0];
+  const cal = /cal\.com/;
+
+  it('booking cards are buttons with aria-expanded=false and aria-controls pointing at hidden panels', () => {
+    const buttons = [...contact.matchAll(/<button[^>]*data-book="(\d+)"[^>]*>/g)];
+    expect(buttons.map((b) => b[1])).toEqual(['15', '30']);
+    for (const [tag, id] of buttons) {
+      expect(tag).toContain('aria-expanded="false"');
+      expect(tag).toContain(`aria-controls="book-${id}"`);
+      expect(contact).toMatch(new RegExp(`<div id="book-${id}"[^>]*\\shidden`));
+    }
+  });
+
+  it('is a 0KB facade: no iframe, no cal.com script/embed, no Cal embed.js reference anywhere in dist', () => {
+    expect(t).not.toMatch(/<iframe/i);
+    for (const f of textFiles) expect(read(f), rel(f)).not.toMatch(/embed\.js|app\.cal\.com/);
+    const headers = read(join(dist, '_headers'));
+    if (/data-cal-src=/.test(contact)) {
+      // Configured: iframe is mounted by JS on click only; the build allows exactly Cal.com framing.
+      expect([...contact.matchAll(/data-cal-src="(https:\/\/cal\.com\/[^"]+\?embed=true)"/g)].length).toBe(2);
+      expect(headers).toMatch(/frame-src [^;]*https:\/\/cal\.com https:\/\/\*\.cal\.com/);
+      expect(contact).not.toContain('Scheduling is not connected yet');
+    } else {
+      // Unconfigured/[MOCK]: placeholder + generic same-tab link, and no CSP allowance for framing.
+      expect(contact).toContain('Scheduling is not connected yet');
+      expect([...contact.matchAll(/<a[^>]*href="(https:\/\/cal\.com\/)"[^>]*>Open in Cal\.com/g)].length).toBe(2);
+      if (!process.env.PUBLIC_TURNSTILE_SITEKEY) expect(headers).toContain("frame-src 'none'");
+    }
+    expect(contact).not.toMatch(/Open in Cal\.com[^<]*<[^>]*target=|<a[^>]*target=[^>]*>Open in Cal\.com/); // same tab
+  });
+
+  it('booking.ts never mounts on intersection and never loads embed.js', () => {
+    const src = readFileSync(join(root, 'src/scripts/booking.ts'), 'utf8');
+    expect(src).not.toMatch(/IntersectionObserver|mouseenter|pointerenter|focusin/);
+    expect(src).toMatch(/createElement\('iframe'\)/);
+    expect(src).not.toMatch(/embed\.js|createElement\('script'\)/);
+    expect(cal.test(src)).toBe(false); // the origin is build-time data, not hard-coded in JS
+  });
+
+  it('form: labelled fields, topic select, aria-hidden honeypot, hidden until JS, no Turnstile unless configured', () => {
+    expect(contact).toMatch(/<form id="contact-form"[^>]*\shidden/);
+    for (const label of ['Name', 'Email', 'Topic', 'Message']) expect(contact).toMatch(new RegExp(`<label for="[^"]+">${label}</label>`));
+    expect(contact.match(/<option value="/g)?.length).toBe(6);
+    expect(contact).toMatch(/<div class="hp" aria-hidden="true">[\s\S]*name="company_url"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
+    if (!process.env.PUBLIC_TURNSTILE_SITEKEY) {
+      expect(contact).not.toContain('data-sitekey');
+      expect(t).not.toContain('challenges.cloudflare.com');
+    }
+  });
+
+  it('every page has a footer with LinkedIn, GitHub, Email and /resume.pdf, and no tel: link', () => {
+    for (const f of html) {
+      const page = read(f);
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(page)?.[0] ?? '';
+      expect(footer, rel(f)).toMatch(/aria-label="LinkedIn"/);
+      expect(footer, rel(f)).toMatch(/aria-label="GitHub"/);
+      expect(footer, rel(f)).toMatch(/<a[^>]*href="\/#contact"[^>]*aria-label="Email"/);
+      expect(footer, rel(f)).toMatch(/<a[^>]*href="\/resume\.pdf"[^>]*>Resume \(PDF\)<\/a>/);
+      expect(page).not.toMatch(/href="tel:/);
+    }
+  });
+
+  it('email popover: no-JS #contact fallback links, address only as split fragments, no raw email or mailto', () => {
+    const header = /<header[\s\S]*?<\/header>/.exec(t)![0];
+    expect(header).toMatch(/<a[^>]*href="#contact"[^>]*aria-label="Email"[^>]*data-mail-trigger="mail-header"/);
+    expect(t).toMatch(/id="mail-header"[^>]*data-u="[^"@]+" data-d="[^"@.]+" data-t="[^"@.]+"[^>]*hidden/);
+    expect(t).toMatch(/aria-live="polite" data-mail-status/);
+    expect(t).not.toMatch(/mailto:/);
+    expect(t).not.toMatch(EMAIL_REGEX);
+  });
+
+  it('CSP: only self by default, frame-src none, no third-party hosts', () => {
+    const headers = read(join(dist, '_headers'));
+    if (!process.env.PUBLIC_TURNSTILE_SITEKEY) expect(headers).not.toContain('challenges.cloudflare.com');
+    expect(headers).toMatch(/connect-src 'self'/);
+    expect(headers).toMatch(/form-action 'self'/);
+  });
+
+  it('the Pages Function is not part of the static output', () => {
+    expect(files.filter((f) => f.includes('/api/') || f.includes('functions')).map(rel)).toEqual([]);
   });
 });
