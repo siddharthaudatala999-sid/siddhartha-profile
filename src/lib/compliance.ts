@@ -4,8 +4,14 @@
 export const DISCLAIMER = 'Not financial advice';
 
 /** North-American style and international phone numbers. Deliberately broad. */
-export const PHONE_REGEX =
-  /(?<![\d.])(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?![\d])/;
+export const PHONE_REGEX = new RegExp(
+  [
+    // NANP-style, optional country code
+    String.raw`(?<![\d.])(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)`,
+    // International: "+" country code followed by 2-4 digit groups (e.g. +91 98765 43210, +44 20 7946 0958)
+    String.raw`(?<![\w.])\+\d{1,3}(?:[\s.-]?\(?\d{1,5}\)?){2,5}(?!\d)`,
+  ].join('|'),
+);
 
 export const EMAIL_REGEX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 

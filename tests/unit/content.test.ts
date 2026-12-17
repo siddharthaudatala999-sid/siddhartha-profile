@@ -50,10 +50,13 @@ describe('profile.yaml', () => {
 describe('compliance rules', () => {
   const base = () => structuredClone(data) as { projects: Array<Record<string, unknown>>; profile: Record<string, unknown> };
   it('blocks phone numbers', () => {
-    for (const s of ['416-555-0199', '(416) 555 0199', '+1 416 555 0199', '4165550199']) {
+    for (const s of ['416-555-0199', '(416) 555 0199', '+1 416 555 0199', '4165550199',
+      '+91 98765 43210', '+91-98765-43210', '+44 20 7946 0958', '+44 7700 900123']) {
       expect(PHONE_REGEX.test(s), s).toBe(true);
     }
-    expect(PHONE_REGEX.test('2026-12-17')).toBe(false);
+    for (const s of ['2026-12-17', 'Updated 2026-12-17', 'Built 2019 to 2024', 'C++ 2026']) {
+      expect(PHONE_REGEX.test(s), s).toBe(false);
+    }
   });
   it('blocks a phone anywhere in profile', () => {
     const d = base();

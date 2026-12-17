@@ -59,7 +59,7 @@ const csp = [
 
 const common = [
   `  Content-Security-Policy: ${csp}`,
-  '  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload',
+  '  Strict-Transport-Security: max-age=63072000; includeSubDomains',
   '  X-Content-Type-Options: nosniff',
   '  Referrer-Policy: strict-origin-when-cross-origin',
   '  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()',

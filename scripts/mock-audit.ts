@@ -1,7 +1,7 @@
 // Lists every [MOCK] field path in src/content/profile.yaml.
 //   pnpm mock:audit            -> report, exit 0
 //   pnpm mock:audit --strict   -> exit 1 if any [MOCK] remain (unless ALLOW_MOCK=1, which forces noindex)
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseDocument, isScalar, isMap, isSeq, Scalar, type Node } from 'yaml';
 
 const file = new URL('../src/content/profile.yaml', import.meta.url);
@@ -29,6 +29,12 @@ export function findMocks(node: Node | null | undefined, path = ''): MockHit[] {
 }
 
 const hits = findMocks(doc.contents as Node);
+
+// resume.pdf is shipped verbatim; a [MOCK] placeholder inside it must also block production.
+const pdf = new URL('../public/resume.pdf', import.meta.url);
+if (existsSync(pdf) && readFileSync(pdf).toString('latin1').includes('[MOCK]')) {
+  hits.push({ path: 'public/resume.pdf', type: undefined });
+}
 console.log(`[MOCK] fields: ${hits.length}`);
 for (const h of hits) console.log(`  ${h.path}`);
 
