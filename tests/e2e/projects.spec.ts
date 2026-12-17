@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const SLUGS = ['covalenbridge', 'nirman', 'artha-ai', 'niyat'] as const;
 const NAMES = { covalenbridge: 'CovalenBridge', nirman: 'Nirman', 'artha-ai': 'Artha AI', niyat: 'Niyat' } as const;

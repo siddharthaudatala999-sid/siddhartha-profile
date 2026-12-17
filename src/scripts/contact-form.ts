@@ -69,7 +69,7 @@ if (form) {
       if (data?.ok && data.mode === 'preview') {
         say('Preview mode: the form works, but email delivery is not connected yet, so nothing was sent.', 'ok');
       } else if (data?.ok) {
-        say('Thanks. Your message is on its way and I will reply soon.', 'ok');
+        say('Thanks. Your message is on its way.', 'ok');
         form.reset();
       } else if (data?.error === 'verification') {
         say('Verification failed. Please try again.', 'error');

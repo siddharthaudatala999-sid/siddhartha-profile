@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'yaml';
@@ -15,6 +16,20 @@ const panel = (page: Page, id: '15' | '30') => page.locator(`#book-${id}`);
 const headerMail = (page: Page) => page.getByRole('banner').getByRole('link', { name: 'Email', exact: true });
 const footerMail = (page: Page) => page.getByRole('contentinfo').getByRole('link', { name: 'Email', exact: true });
 
+const calConfigured = (page: Page) => page.locator('[data-cal-src]').count().then((n) => n > 0);
+const turnstileLive = (page: Page) => page.locator('[data-sitekey]').count().then((n) => n > 0);
+const TURNSTILE = 'https://challenges.cloudflare.com/';
+/** Requests to other origins, minus Turnstile (loaded lazily by design once the form is reached in live mode). */
+function foreignRequests(page: Page, origin: string) {
+  const out: string[] = [];
+  page.on('request', (r) => {
+    const u = r.url();
+    if (/^(data|blob):/.test(u) || new URL(u).origin === origin || u.startsWith(TURNSTILE)) return;
+    out.push(u);
+  });
+  return out;
+}
+
 function watch(page: Page) {
   const problems: string[] = [];
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
@@ -28,9 +43,8 @@ function watch(page: Page) {
 }
 
 test.describe('booking facade', () => {
-  test('is 0KB on load: collapsed buttons, no iframe, no third-party request, even after scrolling to Contact', async ({ page, baseURL }) => {
-    const foreign: string[] = [];
-    page.on('request', (r) => !/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL!).origin && foreign.push(r.url()));
+  test('is 0KB on load: collapsed buttons, no iframe, no Cal.com request, even after scrolling to Contact', async ({ page, baseURL }) => {
+    const foreign = foreignRequests(page, new URL(baseURL!).origin);
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -41,20 +55,30 @@ test.describe('booking facade', () => {
       await expect(panel(page, id)).toBeHidden();
     }
     await expect(page.locator('iframe')).toHaveCount(0);
-    expect(foreign).toEqual([]);
+    expect(foreign).toEqual([]); // never cal.com (nor anything else) until a card is clicked
   });
 
-  test('click expands inline (aria-expanded), shows the themed placeholder + same-tab Open in Cal.com link, never an iframe', async ({ page }) => {
+  test('click expands inline (aria-expanded): placeholder when unconfigured, plain titled iframe when configured; same-tab link', async ({ page }) => {
     const { problems, csp } = watch(page);
     await page.goto('/');
+    const configured = await calConfigured(page);
     await card(page, '15').click();
     await expect(card(page, '15')).toHaveAttribute('aria-expanded', 'true');
     await expect(panel(page, '15')).toBeVisible();
-    await expect(panel(page, '15')).toContainText('Scheduling is not connected yet');
     const link = panel(page, '15').getByRole('link', { name: /Open in Cal\.com/ });
-    await expect(link).toHaveAttribute('href', 'https://cal.com/');
     expect(await link.getAttribute('target')).toBeNull();
-    await expect(page.locator('iframe')).toHaveCount(0);
+    if (configured) {
+      await expect(page.locator('iframe')).toHaveCount(1);
+      const frame = panel(page, '15').locator('iframe');
+      await expect(frame).toHaveAttribute('title', /Book a 15-minute intro on Cal\.com/);
+      expect(await frame.getAttribute('src')).toMatch(/^https:\/\/cal\.com\/[^?]+\/15min\?embed=true&theme=(light|dark)$/);
+      await expect(link).toHaveAttribute('href', /^https:\/\/cal\.com\/[^?]+\/15min$/);
+      await expect(page.locator('script[src*="embed"]')).toHaveCount(0);
+    } else {
+      await expect(panel(page, '15')).toContainText('Scheduling is not connected yet');
+      await expect(link).toHaveAttribute('href', 'https://cal.com/');
+      await expect(page.locator('iframe')).toHaveCount(0);
+    }
 
     // Accordion: opening the other one closes the first; clicking an open one collapses it.
     await card(page, '30').click();
@@ -78,6 +102,7 @@ test.describe('booking facade', () => {
 
   test('configured handle: click mounts a plain titled iframe with ?embed=true (simulated build config)', async ({ page }) => {
     await page.goto('/');
+    test.skip(await calConfigured(page), 'covered by the real configured build');
     await page.evaluate(() => {
       const p = document.getElementById('book-15')!;
       p.dataset.calSrc = 'https://cal.com/someone/15min?embed=true';
@@ -154,11 +179,11 @@ test.describe('contact form (preview mode, real Pages Function with no secrets)'
     }
   });
 
-  test('submits as preview: 200 {mode:preview}, honest status message, no third-party requests (Turnstile is not loaded)', async ({ page, baseURL }) => {
+  test('submits as preview: 200 {mode:preview}, honest status message, no third-party requests (Turnstile only in live mode)', async ({ page, baseURL }) => {
     const { problems, csp } = watch(page);
-    const foreign: string[] = [];
-    page.on('request', (r) => !/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL!).origin && foreign.push(r.url()));
+    const foreign = foreignRequests(page, new URL(baseURL!).origin);
     await page.goto('/');
+    const live = await turnstileLive(page);
     await page.locator('#projects a[data-topic="nirman"]').click();
     await page.locator('#cf-name').fill('Ada Lovelace');
     await page.locator('#cf-email').fill('ada@example.com');
@@ -168,7 +193,7 @@ test.describe('contact form (preview mode, real Pages Function with no secrets)'
       page.waitForResponse('**/api/contact'),
       page.getByRole('button', { name: 'Send message' }).click(),
     ]);
-    expect(req.postDataJSON()).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', topic: 'nirman', company_url: '' });
+    expect(req.postDataJSON()).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', topic: 'nirman', company_url: '', ...(live ? { token: 'stub-token' } : {}) });
     expect(res.status()).toBe(200);
     expect(await res.json()).toEqual({ ok: true, mode: 'preview' });
     await expect(page.locator('[data-status]')).toContainText('Preview mode');
@@ -368,21 +393,14 @@ test.describe('axe across new states', () => {
   });
 });
 
-// Runs only against a build made with PUBLIC_TURNSTILE_SITEKEY=<test key> (live mode); skipped in the default build.
+// Live mode = a build made with PUBLIC_TURNSTILE_SITEKEY; decided from the DOM, skipped in the default build.
 test.describe('live mode: lazy Turnstile', () => {
-  test.skip(!process.env.PUBLIC_TURNSTILE_SITEKEY, 'needs a live-mode build');
-
-  test('nothing loads until the form is focused; token is then sent with the message', async ({ page }) => {
+  test('nothing loads until the form is focused (or scrolled into view); token is then sent with the message', async ({ page }) => {
     const hits: string[] = [];
-    await page.route('https://challenges.cloudflare.com/**', (route) => {
-      hits.push(route.request().url());
-      return route.fulfill({
-        contentType: 'text/javascript',
-        body: "window.turnstile={render:function(_e,o){setTimeout(function(){o.callback('stub-token')},10);return 'w1'},reset:function(){}}",
-      });
-    });
+    page.on('request', (r) => r.url().startsWith(TURNSTILE) && hits.push(r.url()));
     const { problems, csp } = watch(page);
     await page.goto('/', { waitUntil: 'networkidle' });
+    test.skip(!(await turnstileLive(page)), 'needs a live-mode build');
     expect(hits).toEqual([]); // form is below the fold: no intersection, no focus -> no request
     await expect(page.locator('script[src*="challenges"]')).toHaveCount(0);
 
@@ -403,11 +421,9 @@ test.describe('live mode: lazy Turnstile', () => {
 
   test('scrolling the form into view also triggers the load (intersection)', async ({ page }) => {
     const hits: string[] = [];
-    await page.route('https://challenges.cloudflare.com/**', (route) => {
-      hits.push(route.request().url());
-      return route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile={render:function(){return 1},reset:function(){}}' });
-    });
+    page.on('request', (r) => r.url().startsWith(TURNSTILE) && hits.push(r.url()));
     await page.goto('/');
+    test.skip(!(await turnstileLive(page)), 'needs a live-mode build');
     expect(hits).toEqual([]);
     await page.locator('#contact-form').scrollIntoViewIfNeeded();
     await expect.poll(() => hits.length).toBe(1);

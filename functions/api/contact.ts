@@ -160,13 +160,10 @@ interface PagesContext {
   env: Env;
 }
 
-// `cloudflare:email` only exists inside the Workers runtime, hence the indirection.
+// `cloudflare:email` only exists inside the Workers runtime, so it is imported lazily (never at module load).
 const runtimeDeps: Deps = {
   fetch: (...args) => fetch(...args),
-  loadEmailMessage: async () => {
-    const spec = 'cloudflare:email';
-    return ((await import(/* @vite-ignore */ spec)) as { EmailMessage: EmailMessageCtor }).EmailMessage;
-  },
+  loadEmailMessage: async () => (await import('cloudflare:email')).EmailMessage,
 };
 
 export const onRequestPost = ({ request, env }: PagesContext) => handle(request, env, runtimeDeps);

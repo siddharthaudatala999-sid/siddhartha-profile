@@ -46,7 +46,11 @@ if (dialogs.size && typeof HTMLDialogElement === 'function' && 'showModal' in HT
   }
 
   dialogs.forEach((d) => {
-    d.addEventListener('close', () => finish(d));
+    // `close` is dispatched as a queued task: after Back then a quick Forward it can arrive once the dialog
+    // is open again, and must not tear down the reopened one.
+    d.addEventListener('close', () => {
+      if (!d.open) finish(d);
+    });
     d.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.closest('[data-close]')) return d.close();

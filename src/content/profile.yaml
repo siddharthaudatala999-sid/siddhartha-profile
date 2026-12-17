@@ -21,9 +21,9 @@ profile:
   booking:
     calHandle: "[MOCK] your-cal-handle"
     label15: "15-minute intro"
-    note15: "Quick hello. Tell me what you are building and what is in your way."
+    note15: "[MOCK] Quick hello. Tell me what you are building and what is in your way."
     label30: "30-minute working session"
-    note30: "Bring a real problem. We will sketch an approach and next steps."
+    note30: "[MOCK] Bring a real problem. We will sketch an approach and next steps."
   emailAlias: "hello@siddharthaudatala.com"
 
 now:
