@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="CovalenBridge preview placeholder">
+  <rect width="640" height="360" fill="#FAFAFA"/>
+  <rect x="24" y="24" width="592" height="312" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <rect x="24" y="24" width="592" height="36" rx="10" fill="#F4F4F5"/>
+  <circle cx="46" cy="42" r="5" fill="#D4D4D8"/><circle cx="64" cy="42" r="5" fill="#D4D4D8"/><circle cx="82" cy="42" r="5" fill="#D4D4D8"/>
+  <rect x="48" y="84" width="150" height="14" rx="4" fill="#4F46E5"/>
+  <rect x="48" y="112" width="320" height="10" rx="4" fill="#E4E4E7"/>
+  <rect x="48" y="132" width="260" height="10" rx="4" fill="#E4E4E7"/>
+  <rect x="48" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
+  <rect x="236" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
+  <rect x="424" y="170" width="168" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
+  <rect x="64" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
+  <rect x="252" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
+  <rect x="440" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
+</svg>
