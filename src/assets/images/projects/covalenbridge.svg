@@ -1,15 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="CovalenBridge preview placeholder">
-  <rect width="640" height="360" fill="#FAFAFA"/>
-  <rect x="24" y="24" width="592" height="312" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <rect x="24" y="24" width="592" height="36" rx="10" fill="#F4F4F5"/>
-  <circle cx="46" cy="42" r="5" fill="#D4D4D8"/><circle cx="64" cy="42" r="5" fill="#D4D4D8"/><circle cx="82" cy="42" r="5" fill="#D4D4D8"/>
-  <rect x="48" y="84" width="150" height="14" rx="4" fill="#4F46E5"/>
-  <rect x="48" y="112" width="320" height="10" rx="4" fill="#E4E4E7"/>
-  <rect x="48" y="132" width="260" height="10" rx="4" fill="#E4E4E7"/>
-  <rect x="48" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="236" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="424" y="170" width="168" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="64" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
-  <rect x="252" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
-  <rect x="440" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="t d">
+  <title id="t">CovalenBridge poster</title>
+  <desc id="d">Flow from request to screening, two legal tracks and five locked approval gates</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b14"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7"><stop offset="0" stop-color="#818cf8" stop-opacity="0.35"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#818cf8"/></marker>
+  </defs>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <rect x="32" y="28" width="40" height="24" rx="12" fill="#818cf8" fill-opacity="0.18" stroke="#818cf8" stroke-opacity="0.6"/>
+  <text x="52.0" y="44" font-size="12" font-weight="600" fill="#c7d2fe" text-anchor="middle" letter-spacing="1">POC</text>
+  <text x="32" y="98" font-size="38" font-weight="700" fill="#f4f4f5" letter-spacing="-0.5">CovalenBridge</text>
+  <text x="32" y="128" font-size="16" fill="#a1a1aa">Compliance-gated cross-border deals</text>
+  <rect x="32" y="196" width="92" height="52" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="78.0" y="226.5" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Request</text>
+  <line x1="124" y1="222" x2="152" y2="222" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="152" y="196" width="100" height="52" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="202.0" y="220.0" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Screen</text>
+  <text x="202.0" y="236.0" font-size="11" fill="#a1a1aa" text-anchor="middle">fails closed</text>
+  <line x1="252" y1="214" x2="288" y2="194" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="252" y1="230" x2="288" y2="250" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="288" y="172" width="130" height="44" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="353.0" y="192.0" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Track 1A</text>
+  <text x="353.0" y="208.0" font-size="11" fill="#a1a1aa" text-anchor="middle">we export</text>
+  <rect x="288" y="232" width="130" height="44" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="353.0" y="252.0" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Track 1C</text>
+  <text x="353.0" y="268.0" font-size="11" fill="#a1a1aa" text-anchor="middle">we broker</text>
+  <line x1="418" y1="194" x2="452" y2="222" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="418" y1="254" x2="452" y2="226" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <circle cx="468" cy="224" r="11" fill="#34d399" fill-opacity="0.5" stroke="#34d399"/>
+  <text x="468" y="228" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">1</text>
+  <circle cx="496" cy="224" r="11" fill="#34d399" fill-opacity="0.25" stroke="#34d399"/>
+  <text x="496" y="228" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">2</text>
+  <line x1="479" y1="224" x2="485" y2="224" stroke="#34d399" stroke-opacity="0.6"/>
+  <circle cx="524" cy="224" r="11" fill="#34d399" fill-opacity="0.25" stroke="#34d399"/>
+  <text x="524" y="228" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">3</text>
+  <line x1="507" y1="224" x2="513" y2="224" stroke="#34d399" stroke-opacity="0.6"/>
+  <circle cx="552" cy="224" r="11" fill="#34d399" fill-opacity="0.25" stroke="#34d399"/>
+  <text x="552" y="228" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">4</text>
+  <line x1="535" y1="224" x2="541" y2="224" stroke="#34d399" stroke-opacity="0.6"/>
+  <circle cx="580" cy="224" r="11" fill="#34d399" fill-opacity="0.25" stroke="#34d399"/>
+  <text x="580" y="228" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">5</text>
+  <line x1="563" y1="224" x2="569" y2="224" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="536" y="256" font-size="11" fill="#a1a1aa" text-anchor="middle">5 locked gates</text>
+  <text x="32" y="338" font-size="12" fill="#8b8ba3">Fail closed. Audit trail. Human approval before any send.</text>
+  </g>
 </svg>

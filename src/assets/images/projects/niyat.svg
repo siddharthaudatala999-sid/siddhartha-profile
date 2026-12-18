@@ -1,15 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Niyat preview placeholder">
-  <rect width="640" height="360" fill="#FAFAFA"/>
-  <rect x="24" y="24" width="592" height="312" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <rect x="24" y="24" width="592" height="36" rx="10" fill="#F4F4F5"/>
-  <circle cx="46" cy="42" r="5" fill="#D4D4D8"/><circle cx="64" cy="42" r="5" fill="#D4D4D8"/><circle cx="82" cy="42" r="5" fill="#D4D4D8"/>
-  <rect x="48" y="84" width="150" height="14" rx="4" fill="#4F46E5"/>
-  <rect x="48" y="112" width="320" height="10" rx="4" fill="#E4E4E7"/>
-  <rect x="48" y="132" width="260" height="10" rx="4" fill="#E4E4E7"/>
-  <rect x="48" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="236" y="170" width="170" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="424" y="170" width="168" height="130" rx="8" fill="#F4F4F5" stroke="#E4E4E7"/>
-  <rect x="64" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
-  <rect x="252" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
-  <rect x="440" y="190" width="60" height="8" rx="3" fill="#4F46E5" fill-opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Niyat poster</title>
+  <desc id="d">A coding agent runs inside an OS sandbox, a different vendor reviews it, checks run on the host, and a spend brake caps cost</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b14"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7"><stop offset="0" stop-color="#818cf8" stop-opacity="0.35"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#818cf8"/></marker>
+  </defs>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <rect x="32" y="28" width="48" height="24" rx="12" fill="#818cf8" fill-opacity="0.18" stroke="#818cf8" stroke-opacity="0.6"/>
+  <text x="56.0" y="44" font-size="12" font-weight="600" fill="#c7d2fe" text-anchor="middle" letter-spacing="1">BETA</text>
+  <text x="32" y="98" font-size="38" font-weight="700" fill="#f4f4f5" letter-spacing="-0.5">Niyat</text>
+  <text x="32" y="128" font-size="16" fill="#a1a1aa">Sandboxed coding agents with a hard spend cap</text>
+  <rect x="32" y="160" width="190" height="96" rx="10" fill="#818cf8" fill-opacity="0.07" stroke="#818cf8" stroke-opacity="0.7" stroke-dasharray="6 4"/>
+  <text x="44" y="178" font-size="11" font-weight="600" fill="#c7d2fe">OS SANDBOX</text>
+  <rect x="52" y="190" width="150" height="50" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="127.0" y="213.0" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Coding agent</text>
+  <text x="127.0" y="229.0" font-size="11" fill="#a1a1aa" text-anchor="middle">cheap model</text>
+  <line x1="222" y1="208" x2="262" y2="208" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="262" y="184" width="150" height="48" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#52526b"/>
+  <text x="337.0" y="206.0" font-size="13" font-weight="600" fill="#e4e4e7" text-anchor="middle">Reviewer</text>
+  <text x="337.0" y="222.0" font-size="11" fill="#a1a1aa" text-anchor="middle">different vendor</text>
+  <line x1="412" y1="208" x2="452" y2="208" stroke="#818cf8" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="452" y="184" width="156" height="48" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#34d399"/>
+  <text x="530.0" y="206.0" font-size="13" font-weight="600" fill="#a7f3d0" text-anchor="middle">Host checks</text>
+  <text x="530.0" y="222.0" font-size="11" fill="#a1a1aa" text-anchor="middle">outside the agent</text>
+  <text x="32" y="286" font-size="12" font-weight="600" fill="#e4e4e7">Spend brake</text>
+  <rect x="120" y="276" width="400" height="12" rx="6" fill="#ffffff" fill-opacity="0.08" stroke="#52526b"/>
+  <rect x="120" y="276" width="240" height="12" rx="6" fill="#818cf8"/>
+  <line x1="520" y1="268" x2="520" y2="296" stroke="#f87171" stroke-width="2.5"/>
+  <text x="530" y="287" font-size="12" font-weight="600" fill="#fca5a5">STOP</text>
+  <text x="32" y="338" font-size="12" fill="#8b8ba3">Guarantees live in the host, not in the prompt. v0.6.0b1, private beta.</text>
+  </g>
 </svg>
