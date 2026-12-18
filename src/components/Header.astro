@@ -19,6 +19,12 @@ const gh = profile.links.github;
     <Image
       src={profile.cover}
       alt=""
+      width={1200}
+      height={360}
+      widths={[640, 1200]}
+      sizes="(max-width: 640px) 100vw, 780px"
+      format="webp"
+      quality={75}
       class="h-full w-full object-cover"
       loading="eager"
       fetchpriority="high"
@@ -46,8 +52,8 @@ const gh = profile.links.github;
       </span>
       <span class="sr-only">Currently building:</span>
       <span class="badge-cell">
-        <span class="badge-anim" aria-hidden="true">
-          {profile.currentlyBuilding.map((b) => <span class="badge-item">{b.label}</span>)}
+        <span class="badge-anim" data-badge-count={Math.min(profile.currentlyBuilding.length, 4)} aria-hidden="true">
+          {profile.currentlyBuilding.slice(0, 4).map((b) => <span class="badge-item">{b.label}</span>)}
         </span>
         <span class="badge-final">
           {profile.currentlyBuilding.map((b, i) => (

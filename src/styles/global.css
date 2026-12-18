@@ -282,6 +282,28 @@ section[id] {
   .badge-final {
     animation: badge-final 0.6s linear 3.9s both;
   }
+  /* 4-item cadence: 4 x 1.0s = 4.0s total (strictly <= 4.5s WCAG 2.2.2 budget, zero overlap). */
+  .badge-anim[data-badge-count='4'] .badge-item {
+    animation-duration: 1s;
+  }
+  .badge-anim[data-badge-count='4'] .badge-item:nth-child(2) {
+    animation-delay: 1s;
+  }
+  .badge-anim[data-badge-count='4'] .badge-item:nth-child(3) {
+    animation-delay: 2s;
+  }
+  .badge-anim[data-badge-count='4'] .badge-item:nth-child(4) {
+    animation-delay: 3s;
+  }
+  .badge-anim[data-badge-count='4'] ~ .badge-final {
+    animation: badge-final 0.4s linear 4s both;
+  }
+  .badge-anim[data-badge-count='1'] .badge-item {
+    animation: none;
+  }
+  .badge-anim[data-badge-count='1'] ~ .badge-final {
+    animation: none;
+  }
 }
 /* Visibility (not opacity) keeps text at full contrast the whole cycle; axe never sees a half-faded state. */
 @keyframes badge-item {

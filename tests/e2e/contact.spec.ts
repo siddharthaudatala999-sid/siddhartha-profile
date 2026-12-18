@@ -128,9 +128,9 @@ test.describe('topic pre-selection', () => {
   test('project card "Talk to me" pre-selects the topic and lands on #contact', async ({ page }) => {
     await page.goto('/');
     await expect(topic(page)).toHaveValue('general');
-    await page.locator('#projects a[data-topic="nirman"]').click();
+    await page.locator('#projects a[data-topic="covalenbridge"]').click();
     await expect(page).toHaveURL(/#contact$/);
-    await expect(topic(page)).toHaveValue('nirman');
+    await expect(topic(page)).toHaveValue('covalenbridge');
     await page.locator('#projects a[data-topic="artha-ai"]').click();
     await expect(topic(page)).toHaveValue('artha-ai');
   });
@@ -184,16 +184,16 @@ test.describe('contact form (preview mode, real Pages Function with no secrets)'
     const foreign = foreignRequests(page, new URL(baseURL!).origin);
     await page.goto('/');
     const live = await turnstileLive(page);
-    await page.locator('#projects a[data-topic="nirman"]').click();
+    await page.locator('#projects a[data-topic="covalenbridge"]').click();
     await page.locator('#cf-name').fill('Ada Lovelace');
     await page.locator('#cf-email').fill('ada@example.com');
-    await page.locator('#cf-message').fill('Hello! I would love to talk about Nirman.');
+    await page.locator('#cf-message').fill('Hello! I would love to talk about CovalenBridge.');
     const [req, res] = await Promise.all([
       page.waitForRequest('**/api/contact'),
       page.waitForResponse('**/api/contact'),
       page.getByRole('button', { name: 'Send message' }).click(),
     ]);
-    expect(req.postDataJSON()).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', topic: 'nirman', company_url: '', ...(live ? { token: 'stub-token' } : {}) });
+    expect(req.postDataJSON()).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', topic: 'covalenbridge', company_url: '', ...(live ? { token: 'stub-token' } : {}) });
     expect(res.status()).toBe(200);
     expect(await res.json()).toEqual({ ok: true, mode: 'preview' });
     await expect(page.locator('[data-status]')).toContainText('Preview mode');

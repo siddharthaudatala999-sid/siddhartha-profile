@@ -47,10 +47,12 @@ const cards = [
         <div id={`book-${c.id}`} class="book-panel" role="region" aria-label={`Book: ${c.label}`} data-cal-src={c.src ?? undefined} data-frame-title={`Book a ${c.label} on Cal.com`} hidden>
           <div class="book-head">
             <p class="font-medium">{c.label}</p>
-            <a class="footer-link" href={c.open}>Open in Cal.com <span aria-hidden="true">↗</span></a>
+            <a class="btn text-sm" href={c.open}>Open in Cal.com <span aria-hidden="true">↗</span></a>
           </div>
           {configured ? (
-            <div class="book-slot" data-slot></div>
+            <div class="book-slot" data-slot>
+              <p class="px-4 py-6 text-center text-sm text-muted" data-book-loading>Loading Cal.com scheduler… If it does not appear, use &ldquo;Open in Cal.com&rdquo; above.</p>
+            </div>
           ) : (
             <div class="book-ph">
               <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="9" width="36" height="32" rx="5"></rect><path d="M6 19h36M16 5v8M32 5v8M15 28h4M22 28h4M29 28h4M15 34h4M22 34h4"></path></svg>
