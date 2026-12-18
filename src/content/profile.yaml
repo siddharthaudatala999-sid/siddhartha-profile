@@ -11,7 +11,7 @@ profile:
   headline: "Gen AI engineer building products people actually use"
   avatar: "../assets/images/avatar.jpg"
   avatarAlt: "Monogram avatar for Siddhartha Udatala"
-  cover: "../assets/images/cover.svg"
+  cover: "../assets/images/cover.jpg"
   currentlyBuilding:
     - label: "Nirman"
       slug: "nirman"
