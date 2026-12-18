@@ -335,7 +335,7 @@ describe('PR 4: How I build diagram markup', () => {
   const t = read(join(dist, 'index.html'));
   const section = /<section id="how-i-build"[\s\S]*?<\/section>/.exec(t)![0];
   it('has the five team nodes in order and the five loop steps as semantic lists', () => {
-    expect([...section.matchAll(/<p class="flow-label">([^<]+)</g)].map((m) => m[1])).toEqual(['Siddhu', 'Neon / Niyat', 'Claude Opus', 'Claude Sonnet', 'Cheaper models']);
+    expect([...section.matchAll(/<p class="flow-label">([^<]+)</g)].map((m) => m[1])).toEqual(['Siddhu (me)', 'Neon', 'Claude Opus', 'Claude Sonnet', 'Cheaper models']);
     expect([...section.matchAll(/<\/span>([A-Z][a-z]+)<\/p><p class="loop-note"/g)].map((m) => m[1])).toEqual(['Debate', 'Consensus', 'Build', 'Review', 'Merge']);
     expect(section.match(/<ol class="flow/g)?.length).toBe(1);
   });

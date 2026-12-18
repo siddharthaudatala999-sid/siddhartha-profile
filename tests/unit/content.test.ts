@@ -41,9 +41,9 @@ describe('profile.yaml', () => {
     expect(isScalar(doc.contents)).toBe(false);
   });
   it('mock-audit finds mocks and detects them by path', () => {
-    const hits = findMocks(parseDocument(source).contents as Node);
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits.map((h) => h.path)).toContain('profile.headline');
+    const sample = 'profile:\n  headline: "[MOCK] placeholder"\n  name: "Real"\nitems:\n  - "[MOCK] one"\n';
+    const hits = findMocks(parseDocument(sample).contents as Node);
+    expect(hits.map((h) => h.path)).toEqual(['profile.headline', 'items[0]']);
   });
 });
 

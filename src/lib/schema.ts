@@ -73,6 +73,7 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
           loop: z.array(z.object({ label: text, note: text }).strict()).length(5),
           nodes: z.array(z.object({ id: text, label: text, role: text }).strict()).min(2),
           flow: z.array(z.object({ from: text, to: text }).strict()).min(1),
+          note: text.optional(),
         })
         .strict(),
       experience: z

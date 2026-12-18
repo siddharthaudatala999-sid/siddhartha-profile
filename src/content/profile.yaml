@@ -160,11 +160,11 @@ howIBuild:
       note: "Only I press the button"
   nodes:
     - id: "founder"
-      label: "Siddhu"
-      role: "Founder. Decisions and merges"
+      label: "Siddhu (me)"
+      role: "Decisions and merges"
     - id: "po"
-      label: "Neon / Niyat"
-      role: "Product owner and UX lead"
+      label: "Neon"
+      role: "Product owner"
     - id: "lead"
       label: "Claude Opus"
       role: "Tech lead and reviewer"
@@ -183,6 +183,7 @@ howIBuild:
       to: "dev"
     - from: "dev"
       to: "small"
+  note: This process keeps evolving. Google, Anthropic, OpenAI and others keep releasing new models with new capabilities, so I revisit the team, the roles and the loop regularly and keep this section up to date.
 experience:
   - role: "Generative AI Engineer"
     org: "Tata Consultancy Services"
