@@ -5,6 +5,8 @@ export const PROJECT_SLUGS = ['covalenbridge', 'nirman', 'artha-ai', 'niyat'] as
 
 const text = z.string().min(1);
 
+const slugText = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be lowercase letters, numbers, and hyphens');
+
 /**
  * `image` is Astro's `image()` helper at build time (so assets are validated and
  * optimised) and a plain string schema when validated outside Astro (scripts/tests).
@@ -12,8 +14,9 @@ const text = z.string().min(1);
 export function createProfileSchema<I extends z.ZodType>(image: () => I) {
   const project = z
     .object({
-      slug: z.enum(PROJECT_SLUGS),
+      slug: slugText,
       name: text,
+      hidden: z.boolean().optional().default(false),
       financial: z.boolean(),
       problem: text,
       built: text,
@@ -43,7 +46,7 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
           avatarAlt: text,
           cover: image(),
           currentlyBuilding: z
-            .array(z.object({ label: text, slug: z.enum(PROJECT_SLUGS) }).strict())
+            .array(z.object({ label: text, slug: slugText }).strict())
             .min(1),
           links: z.object({ linkedin: link, github: link }).strict(),
           booking: z
@@ -63,7 +66,7 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
           principles: z.array(z.object({ title: text, body: text }).strict()).length(3),
         })
         .strict(),
-      projects: z.array(project).length(4),
+      projects: z.array(project).min(1),
       howIBuild: z
         .object({
           intro: text,
@@ -78,16 +81,17 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
             .object({
               role: text,
               org: text,
-              client: text,
+              client: text.optional(),
+              hidden: z.boolean().optional().default(false),
               start: z.string().regex(/^\d{4}-\d{2}$/),
               end: z.string().regex(/^\d{4}-\d{2}$/).nullable(),
-              bullets: z.array(text).length(3),
+              bullets: z.array(text).min(1),
             })
             .strict(),
         )
         .min(1),
       education: z
-        .array(z.object({ school: text, credential: text, period: text }).strict())
+        .array(z.object({ school: text, credential: text, period: text, hidden: z.boolean().optional().default(false) }).strict())
         .min(1),
       writing: z
         .array(
@@ -97,6 +101,7 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
               url: text,
               date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
               kind: z.enum(['linkedin', 'build-note']),
+              hidden: z.boolean().optional().default(false),
             })
             .strict(),
         )
@@ -108,9 +113,14 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
         ctx.addIssue({ code: 'custom', message: `[compliance:${v.rule}] ${v.path}: ${v.detail}`, path: [] });
       }
       const slugs = new Set(data.projects.map((p) => p.slug));
-      if (slugs.size !== PROJECT_SLUGS.length) {
-        ctx.addIssue({ code: 'custom', message: 'projects must contain each slug exactly once', path: ['projects'] });
+      if (slugs.size !== data.projects.length) {
+        ctx.addIssue({ code: 'custom', message: 'projects must have unique slugs', path: ['projects'] });
       }
+      data.profile.currentlyBuilding.forEach((c, i) => {
+        if (!slugs.has(c.slug)) {
+          ctx.addIssue({ code: 'custom', message: 'currentlyBuilding references unknown project slug', path: ['profile', 'currentlyBuilding', i, 'slug'] });
+        }
+      });
       const ids = new Set(data.howIBuild.nodes.map((n) => n.id));
       data.howIBuild.flow.forEach((f, i) => {
         if (!ids.has(f.from) || !ids.has(f.to)) {

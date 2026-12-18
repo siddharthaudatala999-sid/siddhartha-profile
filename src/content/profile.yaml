@@ -24,7 +24,7 @@ profile:
     note15: "[MOCK] Quick hello. Tell me what you are building and what is in your way."
     label30: "30-minute working session"
     note30: "[MOCK] Bring a real problem. We will sketch an approach and next steps."
-  emailAlias: "hello@siddharthaudatala.com"
+  emailAlias: "contact@siddharthaudatala.com"
 
 now:
   date: "2026-12-17"
@@ -154,7 +154,7 @@ howIBuild:
 experience:
   - role: "Gen AI Engineer"
     org: "TCS"
-    client: "[MOCK] A major Canadian bank"
+    client: "Canada's largest bank"
     start: "2026-05"
     end: null
     bullets:

@@ -8,7 +8,7 @@ import { Resvg } from '@resvg/resvg-js';
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_SLUGS = ['home', 'covalenbridge', 'nirman', 'artha-ai', 'niyat'] as const;
-export type OgSlug = (typeof OG_SLUGS)[number];
+export type OgSlug = string;
 
 export interface OgSpec {
   eyebrow: string;

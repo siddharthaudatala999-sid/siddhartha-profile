@@ -11,7 +11,11 @@ import { external, formatDay, formatMonth } from '../lib/format';
 
 const entry = await getEntry('profile', 'profile');
 if (!entry) throw new Error('profile.yaml entry missing');
-const { profile, now, about, projects, howIBuild, experience, education, writing } = entry.data;
+const { profile, now, about, projects: allProjects, howIBuild, experience: allExperience, education: allEducation, writing: allWriting } = entry.data;
+const projects = allProjects.filter((p) => !p.hidden);
+const experience = allExperience.filter((e) => !e.hidden);
+const education = allEducation.filter((ed) => !ed.hidden);
+const writing = allWriting.filter((w) => !w.hidden);
 const href = (url: string) => (external(url) ? url : '#contact');
 const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as const;
 ---
@@ -73,7 +77,7 @@ const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as c
         {experience.map((e) => (
           <li>
             <p class="font-semibold">{e.role} <span class="font-normal text-muted">· {e.org}</span></p>
-            <p class="eyebrow mt-0.5 normal-case">{formatMonth(e.start)} – {e.end ? formatMonth(e.end) : 'Present'} · Client: {e.client}</p>
+            <p class="eyebrow mt-0.5 normal-case">{formatMonth(e.start)} – {e.end ? formatMonth(e.end) : 'Present'}{e.client ? ` · Client: ${e.client}` : ''}</p>
             <ul class="mt-3 list-disc space-y-1.5 pl-5 text-muted marker:text-line">
               {e.bullets.map((b) => <li>{b}</li>)}
             </ul>

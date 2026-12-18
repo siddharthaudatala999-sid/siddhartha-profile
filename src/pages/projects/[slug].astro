@@ -6,10 +6,12 @@ import CaseStudy from '../../components/CaseStudy.astro';
 export async function getStaticPaths() {
   const entry = await getEntry('profile', 'profile');
   if (!entry) throw new Error('profile.yaml entry missing');
-  return entry.data.projects.map((project) => ({
-    params: { slug: project.slug },
-    props: { project, owner: entry.data.profile.name },
-  }));
+  return entry.data.projects
+    .filter((project) => !project.hidden)
+    .map((project) => ({
+      params: { slug: project.slug },
+      props: { project, owner: entry.data.profile.name },
+    }));
 }
 const { project, owner } = Astro.props;
 ---
