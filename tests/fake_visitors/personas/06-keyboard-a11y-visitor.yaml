@@ -1,0 +1,20 @@
+id: "P6"
+slug: "keyboard-a11y-visitor"
+name: "Jordan Kim"
+role: "Keyboard-Only / Accessibility Visitor"
+entry_source: "Direct link navigated exclusively via keyboard (no mouse)"
+viewports:
+  - { width: 1280, height: 800, label: "desktop" }
+  - { width: 375, height: 667, label: "mobile" }
+first_viewport_only_before_scroll: true
+exploratory_enabled: false
+goals:
+  - "Navigate skip link, sticky section links, and light/dark theme toggle using keyboard only."
+  - "Open a project case-study dialog with Enter, verify focus moves into the dialog, close with Escape, and verify focus returns."
+  - "Tab through booking facade buttons and contact form inputs with visible focus indicators and 0 axe violations."
+skepticism_triggers:
+  - "Keyboard trap, lost focus after closing dialog, or unreachable controls."
+  - "Any axe-core violation of any impact level in light or dark mode."
+must_verify_assertions:
+  - "MV-P6-KEYBOARD-JOURNEY"
+  - "MV-P6-AXE-MATRIX-ZERO"
