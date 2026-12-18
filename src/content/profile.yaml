@@ -13,14 +13,14 @@ profile:
   avatarAlt: "Monogram avatar for Siddhartha Udatala"
   cover: "../assets/images/cover.jpg"
   currentlyBuilding:
-    - label: CovalenBridge
-      slug: covalenbridge
-    - label: Nirman
-      slug: nirman
-    - label: Artha AI
-      slug: artha-ai
-    - label: Niyat
-      slug: niyat
+    - label: "CovalenBridge"
+      slug: "covalenbridge"
+    - label: "Nirman"
+      slug: "nirman"
+    - label: "Artha AI"
+      slug: "artha-ai"
+    - label: "Niyat"
+      slug: "niyat"
   links:
     linkedin:
       label: "LinkedIn"
@@ -36,115 +36,115 @@ profile:
     note30: "Bring a real problem, such as an agent workflow, an eval setup or a compliance-heavy AI build. We will sketch an approach and next steps."
   emailAlias: "contact@siddharthaudatala.com"
 now:
-  date: 2026-12-18
+  date: "2026-12-18"
   lines:
-    - Running CovalenBridge's first outreach sprint in sandbox mode, with every message approved by hand.
+    - "Running CovalenBridge's first outreach sprint in sandbox mode, with every message approved by hand."
     - "Building Nirman's foundation: signed approvals, tamper-proof tests and an audit trail, before any feature."
-    - Re-testing Artha AI's signals against a frozen sample; none has qualified yet, and I'm publishing that.
+    - "Re-testing Artha AI's signals against a frozen sample; none has qualified yet, and I'm publishing that."
 about:
   paragraphs:
     - "I build practical AI products end to end, and I care most about the parts that decide whether they can be trusted: failing safely, honest evaluation and written decisions."
     - "By day I work as a Gen AI engineer at TCS on systems for Canada's largest bank. By night I build my own products: a compliance-first cross-border chemicals pipeline, an idea-to-company pipeline, a zero-trust research system for markets, and the agent tooling that builds them."
-    - I would rather ship a tool that says "I can't verify this" than one that guesses. Most of my code is the part that refuses.
+    - "I would rather ship a tool that says \"I can't verify this\" than one that guesses. Most of my code is the part that refuses."
   skills:
-    - Python
-    - LangGraph
-    - PostgreSQL
-    - LLM evaluation
-    - Agent orchestration
-    - Compliance-by-design
+    - "Python"
+    - "LangGraph"
+    - "PostgreSQL"
+    - "LLM evaluation"
+    - "Agent orchestration"
+    - "Compliance-by-design"
   principles:
-    - title: Fail closed
-      body: If a check cannot finish, the answer is "incomplete" and a human is told, never "clear".
-    - title: Measure before believing
-      body: My market-signal system has not passed its own edge test yet, and I report that number.
-    - title: Write it down
-      body: Decisions with reasons, a spec and an audit trail outlive memory and make every review faster.
+    - title: "Fail closed"
+      body: "If a check cannot finish, the answer is \"incomplete\" and a human is told, never \"clear\"."
+    - title: "Measure before believing"
+      body: "My market-signal system has not passed its own edge test yet, and I report that number."
+    - title: "Write it down"
+      body: "Decisions with reasons, a spec and an audit trail outlive memory and make every review faster."
 projects:
-  - slug: covalenbridge
-    name: CovalenBridge
+  - slug: "covalenbridge"
+    name: "CovalenBridge"
     financial: false
-    problem: Buyers and Indian labs struggle to trade chemicals across borders without export-control, anti-spam or overstated-capability mistakes.
+    problem: "Buyers and Indian labs struggle to trade chemicals across borders without export-control, anti-spam or overstated-capability mistakes."
     built: "A compliance-first deal pipeline: screening, two legal tracks, fact-checked outreach drafts and five locked approval gates."
-    result: Tested core with an audit trail and a human approval queue; running a sandbox outreach sprint.
-    stage: POC
+    result: "Tested core with an audit trail and a human approval queue; running a sandbox outreach sprint."
+    stage: "POC"
     stack:
-      - Python
-      - FastAPI
-      - PostgreSQL
-      - LangGraph
-      - React
+      - "Python"
+      - "FastAPI"
+      - "PostgreSQL"
+      - "LangGraph"
+      - "React"
     metric: null
-    previewImage: ../assets/images/projects/covalenbridge.svg
-    ctaLabel: Talk to me about this
-    ctaType: talk
+    previewImage: "../assets/images/projects/covalenbridge.svg"
+    ctaLabel: "Talk to me about this"
+    ctaType: "talk"
     caseStudy:
-      problem: Cross-border chemical sourcing touches export lists, sanctions and anti-spam law, and every claim to a buyer about a lab must be true. A two-person company cannot afford one mistake.
+      problem: "Cross-border chemical sourcing touches export lists, sanctions and anti-spam law, and every claim to a buyer about a lab must be true. A two-person company cannot afford one mistake."
       approach: "Fail closed: a check that cannot finish is 'incomplete', never 'clear'. No language model decides facts; models only draft and critique. Compliance state lives in PostgreSQL with a hash-chained audit trail. The two legal tracks share only one write-once routing decision."
-      learned: An early audit showed many 'done' tasks were not. Now a task is done only when a CI test exercises it against real PostgreSQL. The most valuable code is the code that refuses to answer.
-      next: Load and approve real control lists with a second checker, run live drafting under founder approval, then RFQs and quoting in Q1 2027.
-  - slug: nirman
-    name: Nirman
+      learned: "An early audit showed many 'done' tasks were not. Now a task is done only when a CI test exercises it against real PostgreSQL. The most valuable code is the code that refuses to answer."
+      next: "Load and approve real control lists with a second checker, run live drafting under founder approval, then RFQs and quoting in Q1 2027."
+  - slug: "nirman"
+    name: "Nirman"
     financial: false
-    problem: Turning a rough business idea into a validated plan, a finance model and a build takes weeks of scattered work.
+    problem: "Turning a rough business idea into a validated plan, a finance model and a build takes weeks of scattered work."
     built: "An idea-to-company pipeline: AI-run interviews, domain-specific DPR and finance output, with every outside action gated by policy checks."
     result: "Foundation slice in progress: signed approvals, a tamper-proof test gate and an audit chain. First milestone targeted for April 2027."
-    stage: POC
+    stage: "POC"
     stack:
-      - Python
-      - PostgreSQL
-      - LiteLLM
-      - Docker
+      - "Python"
+      - "PostgreSQL"
+      - "LiteLLM"
+      - "Docker"
     metric: null
-    previewImage: ../assets/images/projects/nirman.svg
-    ctaLabel: Follow along
-    ctaType: follow
+    previewImage: "../assets/images/projects/nirman.svg"
+    ctaLabel: "Follow along"
+    ctaType: "follow"
     caseStudy:
-      problem: Founders without a technical or finance background cannot easily turn an idea into a plan, a model or an app. The people an AI agent would contact never agreed to our terms, so the pipeline has to be compliant by construction.
-      approach: Enforcement first. Slice 0 builds approvals that cannot be forged, tests that cannot be quietly weakened, state in a database, a kill switch and backups. Pipeline code reaches the outside through three doors only, and the gateway is the only holder of action credentials.
-      learned: Putting the guardrails in code, not prompts, changes how fast you can let agents work. Protected paths set the pace, not tokens.
-      next: Pass the Slice 0 acceptance check, then build the interview and DPR slices. The first gate is about 30 Apr 2027.
-  - slug: artha-ai
-    name: Artha AI
+      problem: "Founders without a technical or finance background cannot easily turn an idea into a plan, a model or an app. The people an AI agent would contact never agreed to our terms, so the pipeline has to be compliant by construction."
+      approach: "Enforcement first. Slice 0 builds approvals that cannot be forged, tests that cannot be quietly weakened, state in a database, a kill switch and backups. Pipeline code reaches the outside through three doors only, and the gateway is the only holder of action credentials."
+      learned: "Putting the guardrails in code, not prompts, changes how fast you can let agents work. Protected paths set the pace, not tokens."
+      next: "Pass the Slice 0 acceptance check, then build the interview and DPR slices. The first gate is about 30 Apr 2027."
+  - slug: "artha-ai"
+    name: "Artha AI"
     financial: true
-    problem: LLM-based market analysis often lets the model invent the numbers and shows no evidence it has any edge.
-    built: A zero-trust multi-agent framework for equities and commodities. Deterministic code computes every number and the LLM only explains.
-    result: Runs end to end on a laptop. Its own edge test has qualified no signal yet, and I report that.
-    stage: POC
+    problem: "LLM-based market analysis often lets the model invent the numbers and shows no evidence it has any edge."
+    built: "A zero-trust multi-agent framework for equities and commodities. Deterministic code computes every number and the LLM only explains."
+    result: "Runs end to end on a laptop. Its own edge test has qualified no signal yet, and I report that."
+    stage: "POC"
     stack:
-      - Python
-      - PostgreSQL
-      - LangGraph
-      - FastAPI
+      - "Python"
+      - "PostgreSQL"
+      - "LangGraph"
+      - "FastAPI"
     metric: null
-    previewImage: ../assets/images/projects/artha-ai.svg
-    ctaLabel: Talk to me about this
-    ctaType: talk
+    previewImage: "../assets/images/projects/artha-ai.svg"
+    ctaLabel: "Talk to me about this"
+    ctaType: "talk"
     caseStudy:
-      problem: A trading assistant is only useful if it has a measurable edge, and a language model that touches position sizes can leak confidence into the numbers.
+      problem: "A trading assistant is only useful if it has a measurable edge, and a language model that touches position sizes can leak confidence into the numbers."
       approach: "Three laws: numbers are deterministic, the LLM narrates and cannot size positions, and nothing reaches real money without passing a pre-registered edge test on a frozen sample. It is long-only and can only paper-trade."
-      learned: A red-team review of my own system found five defects that flattered the results, including paying no costs on one leg and reading data before it was published. After fixing them, 0 of 14 variants still qualified.
-      next: Keep testing new pre-registered signals under the stricter criteria. Nothing is promoted to real money until one passes.
-  - slug: niyat
-    name: Niyat
+      learned: "A red-team review of my own system found five defects that flattered the results, including paying no costs on one leg and reading data before it was published. After fixing them, 0 of 14 variants still qualified."
+      next: "Keep testing new pre-registered signals under the stricter criteria. Nothing is promoted to real money until one passes."
+  - slug: "niyat"
+    name: "Niyat"
     financial: false
-    problem: Coding agents can edit their own tests, leak secrets or overspend, and asking them not to isn't a control.
-    built: A tool where cheap models code in an OS sandbox, a different vendor's model reviews, and the checks run on my machine outside the agent, under a hard spend cap.
-    result: Private beta v0.6.0b1, verified on macOS. It runs the builds of my other projects.
-    stage: Beta
+    problem: "Coding agents can edit their own tests, leak secrets or overspend, and asking them not to isn't a control."
+    built: "A tool where cheap models code in an OS sandbox, a different vendor's model reviews, and the checks run on my machine outside the agent, under a hard spend cap."
+    result: "Private beta v0.6.0b1, verified on macOS. It runs the builds of my other projects."
+    stage: "Beta"
     stack:
-      - Python
-      - OS sandbox
-      - OpenRouter
+      - "Python"
+      - "OS sandbox"
+      - "OpenRouter"
     metric: null
-    previewImage: ../assets/images/projects/niyat.svg
-    ctaLabel: Follow along
-    ctaType: follow
+    previewImage: "../assets/images/projects/niyat.svg"
+    ctaLabel: "Follow along"
+    ctaType: "follow"
     caseStudy:
-      problem: Agents may be prompt-injected or hallucinate. The guarantees have to live in the host, not in the prompt.
-      approach: A small local proxy that never talks to a model, a sandbox around the agent, cross-vendor review, and a hard dollar budget per month, run and task. The default is $10 a month.
-      learned: Two release-blocking bugs (P0) were in the landing step itself, including landing a task branch that changed after review. Review catches the agent's mistakes, but the orchestrator needs the same scrutiny.
-      next: Verify on Linux and WSL2, and widen the beta beyond a private group.
+      problem: "Agents may be prompt-injected or hallucinate. The guarantees have to live in the host, not in the prompt."
+      approach: "A small local proxy that never talks to a model, a sandbox around the agent, cross-vendor review, and a hard dollar budget per month, run and task. The default is $10 a month."
+      learned: "Two release-blocking bugs (P0) were in the landing step itself, including landing a task branch that changed after review. Review catches the agent's mistakes, but the orchestrator needs the same scrutiny."
+      next: "Verify on Linux and WSL2, and widen the beta beyond a private group."
 howIBuild:
   intro: "A small AI team with clear roles. I decide, the agents debate and build, another vendor's model reviews, and nothing merges unless I press the button."
   loop:
@@ -184,51 +184,51 @@ howIBuild:
     - from: "dev"
       to: "small"
 experience:
-  - role: Generative AI Engineer
-    org: Tata Consultancy Services
-    client: Canada's largest bank
-    start: 2026-05
+  - role: "Generative AI Engineer"
+    org: "Tata Consultancy Services"
+    client: "Canada's largest bank"
+    start: "2026-05"
     end: null
     bullets:
-      - Design and deploy AI-assisted specification generation and agentic development workflows using Model Context Protocol (MCP), GitHub Copilot and Devin, to speed up delivery across product teams.
-      - Build and integrate Angular front-end features and .NET Web API services for an enterprise personal-investment platform modernisation over legacy mainframe systems.
-      - Turn complex financial-domain requirements into structured technical specifications and scalable API integrations, working with product managers and architects.
-      - Apply enterprise security, privacy and governance standards to LLM and agentic coding workflows in a regulated banking environment.
-  - role: Senior Generative AI / Data Engineer
-    org: Capital One
-    start: 2023-11
-    end: 2026-04
+      - "Design and deploy AI-assisted specification generation and agentic development workflows using Model Context Protocol (MCP), GitHub Copilot and Devin, to speed up delivery across product teams."
+      - "Build and integrate Angular front-end features and .NET Web API services for an enterprise personal-investment platform modernisation over legacy mainframe systems."
+      - "Turn complex financial-domain requirements into structured technical specifications and scalable API integrations, working with product managers and architects."
+      - "Apply enterprise security, privacy and governance standards to LLM and agentic coding workflows in a regulated banking environment."
+  - role: " Generative AI / Data Engineer"
+    org: "Capital One"
+    start: "2023-11"
+    end: "2026-04"
     bullets:
-      - Designed and deployed enterprise Generative AI solutions on Azure OpenAI and AWS Bedrock for conversational AI, document automation, knowledge management and deep-research workflows.
-      - Built high-performance RAG pipelines with LangChain, LlamaIndex, embeddings and vector databases for contextual search, report generation and analytics.
-      - Built data pipelines on Azure Databricks (PySpark, Spark SQL) and automated Databricks workflows for batch and streaming jobs, improving reliability and processing time.
-      - Fine-tuned LLMs with LoRA and instruction tuning, and reduced inference cost through prompt engineering, response caching and prefix-cache optimisation.
-      - Automated MLOps and CI/CD with MLflow, Jenkins and GitHub Actions, and applied AI safety and guardrail controls with risk and compliance teams.
-  - role: Data Scientist / Generative AI Engineer
-    org: KPMG
-    start: 2021-09
-    end: 2023-06
+      - "Designed and deployed enterprise Generative AI solutions on Azure OpenAI and AWS Bedrock for conversational AI, document automation, knowledge management and deep-research workflows."
+      - "Built high-performance RAG pipelines with LangChain, LlamaIndex, embeddings and vector databases for contextual search, report generation and analytics."
+      - "Built data pipelines on Azure Databricks (PySpark, Spark SQL) and automated Databricks workflows for batch and streaming jobs, improving reliability and processing time."
+      - "Fine-tuned LLMs with LoRA and instruction tuning, and reduced inference cost through prompt engineering, response caching and prefix-cache optimisation."
+      - "Automated MLOps and CI/CD with MLflow, Jenkins and GitHub Actions, and applied AI safety and guardrail controls with risk and compliance teams."
+  - role: "Data Scientist / Generative AI Engineer"
+    org: "KPMG"
+    start: "2021-09"
+    end: "2023-06"
     bullets:
-      - Built and deployed Generative AI applications on Azure OpenAI, Hugging Face and Vertex AI for customer-support automation, enterprise analytics and internal research platforms.
-      - Built RAG and multi-modal (text, image, audio) pipelines with embeddings and vector databases to improve search, Q&A accuracy and knowledge retrieval.
-      - Engineered big-data pipelines on Databricks, Spark, Kafka and Snowflake, and ran CI/CD and MLOps with Jenkins and MLflow for monitoring, retraining and deployment.
+      - "Built and deployed Generative AI applications on Azure OpenAI, Hugging Face and Vertex AI for customer-support automation, enterprise analytics and internal research platforms."
+      - "Built RAG and multi-modal (text, image, audio) pipelines with embeddings and vector databases to improve search, Q&A accuracy and knowledge retrieval."
+      - "Engineered big-data pipelines on Databricks, Spark, Kafka and Snowflake, and ran CI/CD and MLOps with Jenkins and MLflow for monitoring, retraining and deployment."
 education:
-  - school: Mohawk College
+  - school: "Mohawk College"
     credential: "Postgraduate Certificates: Project Management and Business Analysis"
-    period: Hamilton, ON
-  - school: Sardar Vallabhbhai National Institute of Technology, Surat
-    credential: Bachelor's degree
-    period: Graduated May 2021
+    period: "Hamilton, ON"
+  - school: "Sardar Vallabhbhai National Institute of Technology, Surat"
+    credential: "Bachelor's degree"
+    period: "Graduated May 2021"
 writing:
   - title: "Build note: designing a compliance pipeline that fails closed"
-    url: /projects/covalenbridge/
-    date: 2026-12-16
-    kind: build-note
+    url: "/projects/covalenbridge/"
+    date: "2026-12-16"
+    kind: "build-note"
   - title: "Build note: shipping Niyat v0.6.0b1, a sandbox and spend brake for coding agents"
-    url: /projects/niyat/
-    date: 2026-12-06
-    kind: build-note
+    url: "/projects/niyat/"
+    date: "2026-12-06"
+    kind: "build-note"
   - title: "Build note: why Artha AI reports zero qualified signals"
-    url: /projects/artha-ai/
-    date: 2026-12-05
-    kind: build-note
+    url: "/projects/artha-ai/"
+    date: "2026-12-05"
+    kind: "build-note"
