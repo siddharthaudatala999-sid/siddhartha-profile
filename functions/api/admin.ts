@@ -11,6 +11,7 @@
 // JSON -> strict validation (schema + compliance, path allowlist, magic bytes, resume privacy scan) -> GitHub.
 import { parse, stringify } from 'yaml';
 import { resumeProblem } from '../../src/lib/pdf-scan';
+import { stripImageMetadata } from '../../src/lib/image-sanitize';
 import { imageRefIssues, validateProfile, type FieldIssue } from '../../src/lib/admin-validate';
 import { PROFILE_YAML } from '../../src/lib/profile-snapshot.generated';
 
@@ -131,38 +132,32 @@ export async function verifyAccessJwt(token: string | null, env: Env, deps: Deps
 }
 
 // ---------------------------------------------------------------- asset validation
-const IMAGE_PATH = /^src\/assets\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\.(png|jpe?g|webp|svg)$/;
+const IMAGE_PATH = /^src\/assets\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\.(png|jpe?g|webp)$/;
+const SVG_PATH = /\.svg$/i;
 const RESUME_PATH = 'public/resume.pdf';
 
 const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((x, i) => b[at + i] === x);
 const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
 
-export function sniffImage(bytes: Uint8Array): 'png' | 'jpg' | 'webp' | 'svg' | null {
+/** SVG is deliberately not accepted: it is executable markup and no denylist is complete. Existing static SVGs stay valid refs. */
+export function sniffImage(bytes: Uint8Array): 'png' | 'jpg' | 'webp' | null {
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return 'jpg';
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 12) === 'WEBP') return 'webp';
-  const head = new TextDecoder().decode(bytes.subarray(0, 4096)).replace(/^﻿/, '');
-  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return 'svg';
-  return null;
-}
-
-/** SVG is markup: reject anything executable or that reaches off-site. */
-export function svgProblem(bytes: Uint8Array): string | null {
-  const t = new TextDecoder().decode(bytes);
-  if (/<script|<foreignObject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|data:text\/html|<!ENTITY/i.test(t)) return 'SVG contains scripts, event handlers or embedded content. Export a plain SVG.';
-  if (/(?:xlink:)?href\s*=\s*["']\s*(?!#|data:image\/(?:png|jpe?g|webp);)/i.test(t)) return 'SVG references external resources. Export a self-contained SVG.';
   return null;
 }
 
 type AssetOk = { ok: true; path: string; bytes: Uint8Array; kind: 'image' | 'pdf' };
 type AssetErr = { ok: false; status: number; error: string; message: string };
 
-export async function validateAsset(path: unknown, contentBase64: unknown): Promise<AssetOk | AssetErr> {
+/** `scanPdf` is false in unauthenticated preview mode: the PDF parser is the expensive part, so anonymous callers never reach it. */
+export async function validateAsset(path: unknown, contentBase64: unknown, opts: { scanPdf?: boolean } = {}): Promise<AssetOk | AssetErr> {
   const bad = (error: string, message: string, status = 400): AssetErr => ({ ok: false, status, error, message });
   if (typeof path !== 'string' || typeof contentBase64 !== 'string') return bad('bad-request', 'path and contentBase64 are required.');
+  if (SVG_PATH.test(path)) return bad('svg-not-allowed', 'SVG uploads are not accepted. Upload a PNG, JPEG or WebP image.', 415);
   const img = IMAGE_PATH.exec(path);
   const isResume = path === RESUME_PATH;
-  if (!img && !isResume) return bad('path-not-allowed', 'Only src/assets/images/<name>.(png|jpg|jpeg|webp|svg) and public/resume.pdf can be uploaded.', 403);
+  if (!img && !isResume) return bad('path-not-allowed', 'Only src/assets/images/<name>.(png|jpg|jpeg|webp) and public/resume.pdf can be uploaded.', 403);
   if (!BASE64.test(contentBase64) || contentBase64.length % 4 === 1) return bad('bad-base64', 'Upload is not valid base64.');
   const max = isResume ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
   if (Math.floor((contentBase64.length * 3) / 4) > max + 3) return bad('too-large', `File is larger than ${max / 1024 / 1024}MB.`, 413);
@@ -177,18 +172,19 @@ export async function validateAsset(path: unknown, contentBase64: unknown): Prom
 
   if (isResume) {
     if (ascii(bytes, 0, 5) !== '%PDF-') return bad('bad-magic-bytes', 'File is not a PDF.', 415);
-    const problem = await resumeProblem(bytes);
-    if (problem) return bad('resume-rejected', problem, 422);
+    if (opts.scanPdf !== false) {
+      const problem = await resumeProblem(bytes);
+      if (problem) return bad('resume-rejected', problem, 422);
+    }
     return { ok: true, path, bytes, kind: 'pdf' };
   }
   const kind = sniffImage(bytes);
   const want = img![1] === 'jpeg' ? 'jpg' : img![1];
-  if (!kind || kind !== want) return bad('bad-magic-bytes', 'File contents do not match the file extension (PNG, JPEG, WebP or SVG expected).', 415);
-  if (kind === 'svg') {
-    const problem = svgProblem(bytes);
-    if (problem) return bad('svg-rejected', problem, 422);
-  }
-  return { ok: true, path, bytes, kind: 'image' };
+  if (!kind || kind !== want) return bad('bad-magic-bytes', 'File contents do not match the file extension (PNG, JPEG or WebP expected).', 415);
+  // Photos carry EXIF/GPS/XMP; the repo is public and history is permanent, so metadata never reaches GitHub.
+  const clean = stripImageMetadata(kind, bytes);
+  if (!clean) return bad('bad-image', 'This image is damaged or not a standard PNG, JPEG or WebP. Export it again.', 422);
+  return { ok: true, path, bytes: clean, kind: 'image' };
 }
 
 // ---------------------------------------------------------------- profile <-> YAML
@@ -335,7 +331,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
 
   if (body.action === 'upload_asset') {
-    const a = await validateAsset(body.path, body.contentBase64);
+    const a = await validateAsset(body.path, body.contentBase64, { scanPdf: Boolean(github) });
     if (!a.ok) return fail(a.status, a.error, { message: a.message });
     const ref = a.kind === 'image' ? a.path.replace('src/assets/', '../assets/') : null;
     if (!github) return json({ mode: 'preview', ok: true, message: PREVIEW_MESSAGE, path: a.path, ref });

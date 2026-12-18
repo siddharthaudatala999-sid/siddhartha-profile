@@ -249,16 +249,16 @@ function imageUploader(opts: {
   onUploaded: (newRef: string) => void;
 }) {
   const id = nextId('u');
-  const input = el('input', { attrs: { id, type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg' } });
+  const input = el('input', { attrs: { id, type: 'file', accept: '.png,.jpg,.jpeg,.webp' } });
   const refCode = el('code', { text: opts.currentRef });
-  const statusHint = el('p', { className: 'hint', text: 'PNG, JPEG, WebP, or SVG (max 4MB). Uploads directly to GitHub.' });
+  const statusHint = el('p', { className: 'hint', text: 'PNG, JPEG, or WebP (max 4MB). Location and camera data are removed. Uploads directly to GitHub.' });
 
   input.addEventListener('change', async () => {
     const file = input.files?.[0];
     if (!file) return;
-    const extMatch = /\.(png|jpe?g|webp|svg)$/i.exec(file.name);
+    const extMatch = /\.(png|jpe?g|webp)$/i.exec(file.name);
     if (!extMatch) {
-      setBanner('error', 'Unsupported image format. Choose PNG, JPG, WebP, or SVG.');
+      setBanner('error', 'Unsupported image format. Choose PNG, JPG, or WebP.');
       return;
     }
     const ext = extMatch[1]!.toLowerCase();

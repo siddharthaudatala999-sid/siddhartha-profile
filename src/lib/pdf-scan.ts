@@ -16,36 +16,73 @@ const latin1 = (b: Uint8Array) => {
   return s;
 };
 
-async function inflate(data: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+/** Decompression-bomb guards: one stream may inflate to 16 MB, and a whole PDF to 32 MB. Past either, the scan throws (fail closed). */
+export const MAX_STREAM_BYTES = 16 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
+export interface Budget {
+  left: number;
+}
+const MAX_CMAP_ENTRIES = 200_000;
+
+async function inflate(data: Uint8Array, budget: Budget): Promise<Uint8Array> {
+  const reader = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      budget.left -= value.length;
+      if (size > MAX_STREAM_BYTES || budget.left < 0) throw new Error('PDF stream is too large once decompressed');
+      chunks.push(value);
+    }
+  } catch (e) {
+    await reader.cancel().catch(() => {});
+    throw e;
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
 }
 
-async function decodeStream(dict: string, data: Uint8Array): Promise<Uint8Array> {
+async function decodeStream(dict: string, data: Uint8Array, budget: Budget): Promise<Uint8Array> {
   const filters = [...dict.matchAll(/\/Filter\s*(\[[^\]]*\]|\/\w+)/g)].flatMap((m) => [...m[1]!.matchAll(/\/(\w+)/g)].map((x) => x[1]!));
   let out = data;
   for (const f of filters) {
-    if (f === 'FlateDecode' || f === 'Fl') out = await inflate(out);
+    if (f === 'FlateDecode' || f === 'Fl') out = await inflate(out, budget);
     else throw new Error(`unsupported PDF stream filter /${f}`);
   }
   return out;
 }
 
+const DICT_LOOKBACK = 16 * 1024;
 function findStreams(s: string) {
   const found: Array<{ dict: string; start: number; bodyStart: number; bodyEnd: number; end: number }> = [];
   const re = /(?<!end)stream\r?\n/g;
   let m: RegExpExecArray | null;
+  let prevEnd = 0;
   while ((m = re.exec(s))) {
     const bodyStart = m.index + m[0].length;
     const end = s.indexOf('endstream', bodyStart);
     if (end < 0) break;
-    const dictStart = s.lastIndexOf('<<', m.index);
-    const objStart = s.lastIndexOf(' obj', m.index);
-    const dict = s.slice(Math.max(dictStart, objStart > 0 ? objStart : 0), m.index);
+    // The object's dictionary starts at its " obj" (or, failing that, the last "<<"), searched only in a bounded window
+    // after the previous stream: an unbounded lookback made scanning quadratic, and the innermost "<<" of a nested
+    // dictionary would cut off /Filter or /Subtype.
+    const winStart = Math.max(prevEnd, m.index - DICT_LOOKBACK);
+    const win = s.slice(winStart, m.index);
+    const obj = win.lastIndexOf(' obj');
+    const open = obj >= 0 ? obj : win.lastIndexOf('<<');
+    const dict = open >= 0 ? win.slice(open) : win;
     let bodyEnd = end;
     if (s[bodyEnd - 1] === '\n') bodyEnd--;
     if (s[bodyEnd - 1] === '\r') bodyEnd--;
-    found.push({ dict, start: m.index, bodyStart, bodyEnd, end: end + 'endstream'.length });
+    prevEnd = end + 'endstream'.length;
+    found.push({ dict, start: m.index, bodyStart, bodyEnd, end: prevEnd });
     re.lastIndex = end;
   }
   return found;
@@ -84,7 +121,7 @@ function parseCmap(src: string): Cmap {
       if (m[3]!.startsWith('[')) [...m[3]!.matchAll(/<([0-9a-fA-F]+)>/g)].forEach((x, i) => map.set(lo + i, uni(x[1]!)));
       else {
         const base = m[3]!.slice(1, -1);
-        for (let c = lo; c <= hi && c - lo < 65536; c++) {
+        for (let c = lo; c <= hi && c - lo < 65536 && map.size < MAX_CMAP_ENTRIES; c++) {
           const cp = parseInt(base, 16) + (c - lo);
           map.set(c, base.length <= 4 ? String.fromCodePoint(cp) : uni(cp.toString(16).padStart(base.length, '0')));
         }
@@ -94,41 +131,92 @@ function parseCmap(src: string): Cmap {
   return map;
 }
 
-const STR = String.raw`\((?:\\.|[^\\()])*\)|<[0-9a-fA-F\s]+>`;
+// Alternatives are disjoint (a char is a backslash pair, a plain char, or one nested "(...)" level), so matching is linear:
+// no catastrophic backtracking, and a legal "(a(b)c)" still matches instead of silently dropping the whole TJ.
+const STR = String.raw`\((?:\\.|[^\\()]|\((?:\\.|[^\\()])*\))*\)|<[0-9a-fA-F\s]+>`;
+const TJ_RE = new RegExp(String.raw`\[((?:${STR}|[^\]()<])*)\]\s*TJ|(${STR})\s*(?:Tj|'|")`, 'g');
+const STR_RE = new RegExp(STR, 'g');
+
+/** Text between BT and ET, found with indexOf so an unterminated "BT BT BT ..." cannot go quadratic. */
+function* btBlocks(content: string): Generator<string> {
+  let i = content.indexOf('BT');
+  while (i >= 0) {
+    const j = content.indexOf('ET', i + 2);
+    if (j < 0) return;
+    yield content.slice(i + 2, j);
+    i = content.indexOf('BT', j + 2);
+  }
+}
+
 function shown(content: string): Array<Array<{ lit?: string; hex?: string }>> {
   const tokens = (src: string) =>
-    [...src.matchAll(new RegExp(STR, 'g'))].map((m) =>
+    [...src.matchAll(STR_RE)].map((m) =>
       m[0].startsWith('(') ? { lit: unescapeLiteral(m[0].slice(1, -1)) } : { hex: m[0].slice(1, -1).replace(/\s+/g, '') },
     );
   const ops: Array<Array<{ lit?: string; hex?: string }>> = [];
-  for (const bt of content.matchAll(/BT([\s\S]*?)ET/g)) {
-    for (const m of bt[1]!.matchAll(new RegExp(String.raw`\[((?:${STR}|[^\]])*)\]\s*TJ|(${STR})\s*(?:Tj|'|")`, 'g'))) {
-      ops.push(tokens(m[1] ?? m[2]!));
-    }
+  for (const bt of btBlocks(content)) {
+    for (const m of bt.matchAll(TJ_RE)) ops.push(tokens(m[1] ?? m[2]!));
   }
   return ops;
+}
+
+const XML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", commat: '@', period: '.' };
+/** XMP can hide "@" and digits behind character references. */
+const decodeEntities = (t: string) =>
+  t.replace(/&(?:#x([0-9a-fA-F]{1,6})|#(\d{1,7})|([a-z]+));/g, (all, hx: string | undefined, dec: string | undefined, name: string | undefined) => {
+    const cp = hx ? parseInt(hx, 16) : dec ? parseInt(dec, 10) : NaN;
+    if (!Number.isNaN(cp)) return cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+    return XML_ENTITIES[name ?? ''] ?? all;
+  });
+
+/** Decodes every (literal) and <hex> string in non-stream PDF text, including UTF-16BE (FEFF) ones, so Info /Author, /Subject
+ *  or hex /URI values cannot hide an address or number from the raw-byte scan. */
+function decodedStrings(outside: string): string {
+  const out: string[] = [];
+  const add = (bytes: string) => {
+    if (bytes.startsWith('\xfe\xff')) {
+      let t = '';
+      for (let i = 2; i + 1 < bytes.length; i += 2) t += String.fromCharCode((bytes.charCodeAt(i) << 8) | bytes.charCodeAt(i + 1));
+      out.push(t);
+    } else if (bytes.includes('\0')) out.push(bytes.replace(/\0/g, ''));
+    else out.push(bytes);
+  };
+  for (const m of outside.matchAll(/\((?:\\.|[^\\()]){1,4000}\)/g)) add(unescapeLiteral(m[0].slice(1, -1)));
+  for (const m of outside.matchAll(/<([0-9a-fA-F\s]{2,8000})>/g)) {
+    const h = m[1]!.replace(/\s+/g, '');
+    add(latin1(hexBytes(h.length % 2 ? h + '0' : h)));
+  }
+  return out.join('\n');
 }
 
 export async function scanPdfBytes(pdf: Uint8Array): Promise<PdfScan> {
   const raw = latin1(pdf);
   const contents: string[] = [];
   const cmaps: Cmap[] = [];
+  const budget: Budget = { left: MAX_TOTAL_BYTES };
   let outside = '';
   let cursor = 0;
   for (const st of findStreams(raw)) {
     outside += raw.slice(cursor, st.start);
     cursor = st.end;
     const body = pdf.subarray(st.bodyStart, st.bodyEnd);
-    if (/\/Type\s*\/(XRef|ObjStm|XObject|Metadata)|\/Subtype\s*\/(Image|XML|Type1C|CIDFontType0C|OpenType)|\/Length1\b/.test(st.dict)) {
-      if (/\/Type\s*\/ObjStm/.test(st.dict)) outside += latin1(await decodeStream(st.dict, body));
+    if (/\/Type\s*\/ObjStm/.test(st.dict)) {
+      outside += latin1(await decodeStream(st.dict, body, budget)); // dictionaries (Info, annotations) live here
       continue;
     }
-    const text = latin1(await decodeStream(st.dict, body));
+    if (/\/Type\s*\/Metadata|\/Subtype\s*\/XML/.test(st.dict)) {
+      outside += '\n' + decodeEntities(latin1(await decodeStream(st.dict, body, budget))) + '\n'; // XMP: author, contact email...
+      continue;
+    }
+    // Only binary payloads are skipped. Form XObjects (repeated headers/footers) are ordinary content streams.
+    if (/\/Type\s*\/XRef|\/Subtype\s*\/(Image|Type1C|CIDFontType0C|OpenType)|\/Length1\b/.test(st.dict)) continue;
+    const text = latin1(await decodeStream(st.dict, body, budget));
     if (/begincmap/.test(text)) cmaps.push(parseCmap(text));
     else if (/\bBT\b/.test(text)) contents.push(text);
   }
   outside += raw.slice(cursor);
   outside = outside.replace(/^xref[\s\S]*?^trailer/gm, 'trailer').replace(/startxref\s+\d+/g, 'startxref');
+  outside += '\n' + decodedStrings(outside);
 
   const decode = (cmap: Cmap | null) =>
     contents
