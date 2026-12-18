@@ -220,11 +220,15 @@ education:
     credential: Bachelor's degree
     period: Graduated May 2021
 writing:
-  - title: "[MOCK] Build note: how the agent team works"
-    url: "[MOCK] https://www.linkedin.com/posts/your-post-1"
-    date: "2026-12-10"
-    kind: "build-note"
-  - title: "[MOCK] LinkedIn post: lessons from the first month"
-    url: "[MOCK] https://www.linkedin.com/posts/your-post-2"
-    date: "2026-11-20"
-    kind: "linkedin"
+  - title: "Build note: designing a compliance pipeline that fails closed"
+    url: /projects/covalenbridge/
+    date: 2026-12-16
+    kind: build-note
+  - title: "Build note: shipping Niyat v0.6.0b1, a sandbox and spend brake for coding agents"
+    url: /projects/niyat/
+    date: 2026-12-06
+    kind: build-note
+  - title: "Build note: why Artha AI reports zero qualified signals"
+    url: /projects/artha-ai/
+    date: 2026-12-05
+    kind: build-note
