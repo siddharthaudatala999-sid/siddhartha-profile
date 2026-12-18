@@ -184,19 +184,41 @@ howIBuild:
     - from: "dev"
       to: "small"
 experience:
-  - role: "Gen AI Engineer"
-    org: "TCS"
-    client: "Canada's largest bank"
-    start: "2026-05"
+  - role: Generative AI Engineer
+    org: Tata Consultancy Services
+    client: Canada's largest bank
+    start: 2026-05
     end: null
     bullets:
-      - "[MOCK] Describe a shipped capability and its measurable effect."
-      - "[MOCK] Describe a reliability or evaluation improvement you led."
-      - "[MOCK] Describe collaboration across engineering and business teams."
+      - Design and deploy AI-assisted specification generation and agentic development workflows using Model Context Protocol (MCP), GitHub Copilot and Devin, to speed up delivery across product teams.
+      - Build and integrate Angular front-end features and .NET Web API services for an enterprise personal-investment platform modernisation over legacy mainframe systems.
+      - Turn complex financial-domain requirements into structured technical specifications and scalable API integrations, working with product managers and architects.
+      - Apply enterprise security, privacy and governance standards to LLM and agentic coding workflows in a regulated banking environment.
+  - role: Senior Generative AI / Data Engineer
+    org: Capital One
+    start: 2023-11
+    end: 2026-04
+    bullets:
+      - Designed and deployed enterprise Generative AI solutions on Azure OpenAI and AWS Bedrock for conversational AI, document automation, knowledge management and deep-research workflows.
+      - Built high-performance RAG pipelines with LangChain, LlamaIndex, embeddings and vector databases for contextual search, report generation and analytics.
+      - Built data pipelines on Azure Databricks (PySpark, Spark SQL) and automated Databricks workflows for batch and streaming jobs, improving reliability and processing time.
+      - Fine-tuned LLMs with LoRA and instruction tuning, and reduced inference cost through prompt engineering, response caching and prefix-cache optimisation.
+      - Automated MLOps and CI/CD with MLflow, Jenkins and GitHub Actions, and applied AI safety and guardrail controls with risk and compliance teams.
+  - role: Data Scientist / Generative AI Engineer
+    org: KPMG
+    start: 2021-09
+    end: 2023-06
+    bullets:
+      - Built and deployed Generative AI applications on Azure OpenAI, Hugging Face and Vertex AI for customer-support automation, enterprise analytics and internal research platforms.
+      - Built RAG and multi-modal (text, image, audio) pipelines with embeddings and vector databases to improve search, Q&A accuracy and knowledge retrieval.
+      - Engineered big-data pipelines on Databricks, Spark, Kafka and Snowflake, and ran CI/CD and MLOps with Jenkins and MLflow for monitoring, retraining and deployment.
 education:
-  - school: "[MOCK] University name"
-    credential: "[MOCK] Degree and field"
-    period: "[MOCK] Years"
+  - school: Mohawk College
+    credential: "Postgraduate Certificates: Project Management and Business Analysis"
+    period: Hamilton, ON
+  - school: Sardar Vallabhbhai National Institute of Technology, Surat
+    credential: Bachelor's degree
+    period: Graduated May 2021
 writing:
   - title: "[MOCK] Build note: how the agent team works"
     url: "[MOCK] https://www.linkedin.com/posts/your-post-1"
