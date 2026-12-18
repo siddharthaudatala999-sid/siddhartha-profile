@@ -1,0 +1,20 @@
+id: "P3"
+slug: "ambitious-cs-builder"
+name: "Aarav Patel"
+role: "Ambitious CS Grad / Builder Collaborator"
+entry_source: "GitHub / LinkedIn builder community"
+viewports:
+  - { width: 1280, height: 800, label: "laptop" }
+first_viewport_only_before_scroll: true
+exploratory_enabled: false
+goals:
+  - "Check the 'Now' strip for recency and momentum."
+  - "Inspect all four project cards (CovalenBridge, Nirman, Artha AI, Niyat) for concrete Problem/Built/Result details."
+  - "Check the GitHub link and test the 'Talk to me about this' CTA handoff into the Contact form."
+skepticism_triggers:
+  - "Stale 'Now' date or empty project descriptions."
+  - "Broken GitHub link or 'Talk to me about this' failing to pre-select the project topic."
+must_verify_assertions:
+  - "MV-P3-NOW-FRESHNESS"
+  - "MV-P3-FOUR-PROJECTS"
+  - "MV-P3-TALK-TOPIC-HANDOFF"
