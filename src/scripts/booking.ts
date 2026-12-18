@@ -9,11 +9,15 @@ function setOpen(b: HTMLButtonElement, open: boolean) {
   panel.hidden = !open;
   const src = panel.dataset.calSrc;
   const slot = panel.querySelector<HTMLElement>('[data-slot]');
-  if (open && src && slot && !slot.firstElementChild) {
+  if (open && src && slot && !slot.querySelector('iframe')) {
     const frame = document.createElement('iframe');
     frame.title = panel.dataset.frameTitle ?? 'Book a call on Cal.com';
     frame.src = `${src}&theme=${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}`;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    const loader = slot.querySelector<HTMLElement>('[data-book-loading]');
+    frame.addEventListener('load', () => {
+      if (loader) loader.hidden = true;
+    });
     slot.append(frame);
   }
 }

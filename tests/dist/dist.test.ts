@@ -192,6 +192,12 @@ describe('JS budget & headers', () => {
       expect(headers).toContain(h);
     }
     expect(headers).toMatch(/https:\/\/:project\.pages\.dev\/\*\n\s+X-Robots-Tag: noindex/);
+    // Regression guard (F-003): duplicate path patterns in Cloudflare _headers overwrite earlier blocks.
+    const patterns = headers
+      .split('\n')
+      .map((l) => l.trimEnd())
+      .filter((l) => l.length > 0 && !l.startsWith('#') && !/^\s/.test(l));
+    expect(new Set(patterns).size, 'Duplicate path rule in dist/_headers').toBe(patterns.length);
   });
 
   it('declares color-scheme and a preloaded font', () => {

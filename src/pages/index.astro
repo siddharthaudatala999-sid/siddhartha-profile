@@ -41,7 +41,8 @@ const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as c
       <div class="mt-5 space-y-4">
         {about.paragraphs.map((p) => <p>{p}</p>)}
       </div>
-      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Skills">
+      <h3 class="eyebrow mt-10">Skills</h3>
+      <ul class="mt-3 flex flex-wrap gap-2" aria-label="Skills">
         {about.skills.map((s) => <li class="chip">{s}</li>)}
       </ul>
 

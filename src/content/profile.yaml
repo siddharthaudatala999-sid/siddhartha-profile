@@ -79,7 +79,7 @@ projects:
     ctaLabel: "Talk to me about this"
     ctaType: "talk"
     caseStudy:
-      problem: "Cross-border chemical sourcing touches export lists, sanctions and anti-spam law, and every claim to a buyer about a lab must be true. A two-person company cannot afford one mistake."
+      problem: "Cross-border chemical sourcing touches export lists, sanctions and anti-spam law, and every claim to a buyer about a lab must be true. A two-person team cannot afford one mistake."
       approach: "Fail closed: a check that cannot finish is 'incomplete', never 'clear'. No language model decides facts; models only draft and critique. Compliance state lives in PostgreSQL with a hash-chained audit trail. The two legal tracks share only one write-once routing decision."
       learned: "An early audit showed many 'done' tasks were not. Now a task is done only when a CI test exercises it against real PostgreSQL. The most valuable code is the code that refuses to answer."
       next: "Load and approve real control lists with a second checker, run live drafting under founder approval, then RFQs and quoting in Q1 2027."
