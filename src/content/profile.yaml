@@ -29,11 +29,11 @@ profile:
       label: "GitHub"
       url: "https://github.com/siddharthaudatala999-sid"
   booking:
-    calHandle: "[MOCK] your-cal-handle"
+    calHandle: "siddhartha-udatala-wagvlk"
     label15: "15-minute intro"
-    note15: "[MOCK] Quick hello. Tell me what you are building and what is in your way."
+    note15: "A quick hello. Tell me what you are building and what is in your way."
     label30: "30-minute working session"
-    note30: "[MOCK] Bring a real problem. We will sketch an approach and next steps."
+    note30: "Bring a real problem, such as an agent workflow, an eval setup or a compliance-heavy AI build. We will sketch an approach and next steps."
   emailAlias: "contact@siddharthaudatala.com"
 now:
   date: 2026-12-18
