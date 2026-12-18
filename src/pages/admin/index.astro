@@ -1,0 +1,66 @@
+---
+// Built-in profile editor. Static shell only: every field is rendered client-side from /api/admin,
+// so no profile data (and no email alias) is ever prerendered into dist/. Not linked from any public page.
+import '../../styles/global.css';
+import '../../styles/admin.css';
+import { themeInitScript } from '../../lib/theme-script';
+
+const tabs = [
+  ['profile', 'Profile & Photos'],
+  ['now', 'Now'],
+  ['about', 'About & Principles'],
+  ['projects', 'Projects'],
+  ['experience', 'Experience & Education'],
+  ['writing', 'Writing'],
+  ['resume', 'Resume PDF'],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script is:inline set:html={themeInitScript} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Profile editor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="admin">
+    <header class="a-top">
+      <div class="a-bar">
+        <h1 class="a-title"><span class="a-dot" data-mode="loading" data-mode-dot aria-hidden="true"></span>Profile editor</h1>
+        <span class="a-chip" data-chip>Loading…</span>
+        <span class="a-spacer"></span>
+        <button type="button" class="btn btn-icon" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"></path></svg>
+        </button>
+        <button type="button" class="btn btn-primary" data-save disabled>Save &amp; Publish</button>
+      </div>
+      <div class="a-tabs" role="tablist" aria-label="Sections">
+        {
+          tabs.map(([id, label], i) => (
+            <button type="button" class="a-tab" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={id}>
+              {label}
+              <span class="a-badge" data-badge={id} hidden />
+            </button>
+          ))
+        }
+      </div>
+    </header>
+    <main class="a-main" id="main">
+      <div class="banner" id="banner" role="status" aria-live="polite" data-tone="info">Loading your profile…</div>
+      <noscript><p class="banner" data-tone="error">The editor needs JavaScript.</p></noscript>
+      {
+        tabs.map(([id], i) => (
+          <section class="a-panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} data-panel={id} hidden={i !== 0} />
+        ))
+      }
+    </main>
+    <script>
+      import '../../scripts/admin';
+    </script>
+  </body>
+</html>

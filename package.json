@@ -6,13 +6,13 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/postbuild.mjs",
+    "build": "node scripts/gen-admin-snapshot.mjs && astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
     "lint": "eslint .",
-    "check": "astro check && tsc --noEmit && eslint .",
+    "check": "node scripts/gen-admin-snapshot.mjs && astro check && tsc --noEmit && eslint .",
     "mock:audit": "tsx scripts/mock-audit.ts",
-    "test:dist": "vitest run",
-    "test:e2e": "playwright test"
+    "test:dist": "node scripts/gen-admin-snapshot.mjs && vitest run",
+    "test:e2e": "node scripts/gen-admin-snapshot.mjs && playwright test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

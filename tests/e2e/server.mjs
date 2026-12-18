@@ -27,17 +27,19 @@ for (const line of readFileSync(join(dist, '_headers'), 'utf8').split('\n')) {
 const matches = (p, path) => (p.endsWith('/*') ? path.startsWith(p.slice(0, -1)) : p === path);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.png': 'image/png', '.avif': 'image/avif', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
 
-// The real Pages Function runs here with an empty env (no secrets/binding) = the production "preview" path.
+// The real Pages Functions run here with an empty env (no secrets/binding) = the production "preview" path.
 const { onRequest } = await import('../../functions/api/contact.ts');
+const { onRequest: onAdminRequest } = await import('../../functions/api/admin.ts');
 
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (path === '/api/contact') {
+  if (path === '/api/contact' || path === '/api/admin') {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
     const origin = `http://${req.headers.host}`;
-    const r = await onRequest({ request: new Request(origin + path, { method: req.method, headers: req.headers, body }), env: {} });
+    const handler = path === '/api/admin' ? onAdminRequest : onRequest;
+    const r = await handler({ request: new Request(origin + path, { method: req.method, headers: req.headers, body }), env: {} });
     res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
     return;
   }

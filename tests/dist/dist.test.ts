@@ -149,11 +149,29 @@ describe('resume.pdf', () => {
 });
 
 describe('JS budget & headers', () => {
-  it('first-party JS (files + inline) is <= 10KB gzip', () => {
-    const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f));
-    const inline = html.flatMap((f) => inlineScripts(read(f)).map((c) => Buffer.from(c)));
+  it('first-party public JS (files + inline, excluding /admin/) is <= 10KB gzip', () => {
+    const publicHtml = html.filter((f) => !rel(f).startsWith('/admin/'));
+    const referencedJs = new Set<string>();
+    for (const f of publicHtml) {
+      for (const m of read(f).matchAll(/<script[^>]+src="([^"]+\.js)"/g)) {
+        const p = join(dist, m[1]!.replace(/^\//, ''));
+        if (files.includes(p)) referencedJs.add(p);
+      }
+    }
+    const js = [...referencedJs].map((f) => readFileSync(f));
+    const inline = publicHtml.flatMap((f) => inlineScripts(read(f)).map((c) => Buffer.from(c)));
     const total = [...js, ...new Map(inline.map((b) => [b.toString(), b])).values()].reduce((n, b) => n + gzipSync(b).length, 0);
     expect(total).toBeLessThanOrEqual(10 * 1024);
+  });
+
+  it('built-in /admin/ is noindex, nofollow, no-store, and unlinked from public pages', () => {
+    const adminHtml = read(join(dist, 'admin/index.html'));
+    expect(adminHtml).toContain('<meta name="robots" content="noindex, nofollow">');
+    const headers = read(join(dist, '_headers'));
+    expect(headers).toMatch(/\/admin\/\*\n\s+X-Robots-Tag: noindex, nofollow\n\s+Cache-Control: no-store/);
+    for (const f of html.filter((x) => !rel(x).startsWith('/admin/'))) {
+      expect(read(f), rel(f)).not.toContain('/admin');
+    }
   });
 
   it('theme script is the first child of <head>', () => {
@@ -379,8 +397,8 @@ describe('PR 5: contact, booking facade, email popover, footer', () => {
     }
   });
 
-  it('every page has a footer with LinkedIn, GitHub, Email and /resume.pdf, and no tel: link', () => {
-    for (const f of html) {
+  it('every public page has a footer with LinkedIn, GitHub, Email and /resume.pdf, and no tel: link', () => {
+    for (const f of html.filter((x) => !rel(x).startsWith('/admin/'))) {
       const page = read(f);
       const footer = /<footer[\s\S]*?<\/footer>/.exec(page)?.[0] ?? '';
       expect(footer, rel(f)).toMatch(/aria-label="LinkedIn"/);
