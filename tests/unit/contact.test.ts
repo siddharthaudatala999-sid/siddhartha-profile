@@ -160,6 +160,43 @@ describe('POST /api/contact', () => {
     expect(logged).not.toContain(valid.name);
     spy.mockRestore();
   });
+
+  it('delivers via MAILER Service Binding (Cloudflare Email Routing companion Worker) without SEND_EMAIL or Resend', async () => {
+    const s = setup();
+    let captured: { from: string; to: string; raw: string } | null = null;
+    const mailer = {
+      fetch: vi.fn(async (req: Request) => {
+        captured = (await req.json()) as { from: string; to: string; raw: string };
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }),
+    };
+    const r = await handle(
+      post({ ...valid, token: 't' }),
+      { TURNSTILE_SECRET_KEY: 'sec', CONTACT_TO: 'owner@example.com', MAILER: mailer },
+      s.deps,
+    );
+    expect(r.status).toBe(200);
+    expect(await body(r)).toEqual({ ok: true, mode: 'live' });
+    expect(mailer.fetch).toHaveBeenCalledTimes(1);
+    expect(captured).not.toBeNull();
+    expect(captured!.from).toBe('contact@siddharthaudatala.com');
+    expect(captured!.to).toBe('owner@example.com');
+    expect(captured!.raw).toContain('Reply-To: Ada Lovelace <ada@example.com>');
+  });
+
+  it('returns 502 if MAILER Service Binding fails and no fallback is configured', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const s = setup();
+    const mailer = { fetch: vi.fn(async () => new Response('err', { status: 502 })) };
+    const r = await handle(
+      post({ ...valid, token: 't' }),
+      { TURNSTILE_SECRET_KEY: 'sec', CONTACT_TO: 'owner@example.com', MAILER: mailer },
+      s.deps,
+    );
+    expect(r.status).toBe(502);
+    expect(await body(r)).toEqual({ ok: false, error: 'delivery' });
+    spy.mockRestore();
+  });
 });
 
 describe('buildMime', () => {
