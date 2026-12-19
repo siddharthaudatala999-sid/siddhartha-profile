@@ -10,8 +10,9 @@
 //
 // Configuration (Pages project settings, none of it is committed):
 //   TURNSTILE_SECRET_KEY  secret, server-side Turnstile verification. Dev/preview: 1x0000000000000000000000000000000AA
-//   CONTACT_TO            verified Email Routing destination (or any address when using Resend)
-//   SEND_EMAIL            send_email binding (Email Routing), preferred transport
+//   CONTACT_TO            verified Email Routing destination (must match workers/mailer/wrangler.jsonc)
+//   MAILER                Service Binding to workers/mailer (Production only, preferred $0 Cloudflare-only transport)
+//   SEND_EMAIL            direct send_email binding (if run on Workers directly)
 //   RESEND_API_KEY        optional fallback transport (Resend free tier)
 // Mail is always From: contact@siddharthaudatala.com with Reply-To: the visitor.
 import { contactSchema, HONEYPOT, TOPICS } from '../../src/lib/contact-schema';
@@ -25,9 +26,14 @@ interface SendEmailBinding {
   send(message: unknown): Promise<void>;
 }
 
+interface MailerServiceBinding {
+  fetch(request: Request): Promise<Response>;
+}
+
 export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   CONTACT_TO?: string;
+  MAILER?: MailerServiceBinding;
   SEND_EMAIL?: SendEmailBinding;
   RESEND_API_KEY?: string;
 }
@@ -126,7 +132,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   const to = env.CONTACT_TO?.trim();
   const resendKey = env.RESEND_API_KEY?.trim();
-  if (!secret || !to || (!env.SEND_EMAIL && !resendKey)) return json({ ok: true, mode: 'preview' });
+  if (!secret || !to || (!env.MAILER && !env.SEND_EMAIL && !resendKey)) return json({ ok: true, mode: 'preview' });
 
   try {
     if (!input.token || !(await verifyTurnstile(secret, input.token, request.headers.get('cf-connecting-ip'), deps.fetch))) {
@@ -134,6 +140,21 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     }
 
     const mail = { to, name: input.name, email: input.email, topic: input.topic, message: input.message };
+    if (env.MAILER) {
+      try {
+        const res = await env.MAILER.fetch(
+          new Request('https://mailer.internal/send', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ from: FROM_ADDRESS, to, raw: buildMime(mail) }),
+          }),
+        );
+        if (!res.ok) throw new Error(`mailer ${res.status}`);
+        return json({ ok: true, mode: 'live' });
+      } catch (err) {
+        if (!env.SEND_EMAIL && !resendKey) throw err;
+      }
+    }
     if (env.SEND_EMAIL) {
       try {
         const EmailMessage = await deps.loadEmailMessage();
