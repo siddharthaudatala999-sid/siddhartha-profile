@@ -17,7 +17,10 @@ const { project, owner } = Astro.props;
 ---
 
 <BaseLayout title={`${project.name} case study - ${owner}`} description={project.problem} ogSlug={project.slug}>
-  <main id="main" class="mx-auto max-w-[780px] px-5 py-12 sm:py-16">
+  <main id="main" class="study">
     <CaseStudy project={project} variant="page" />
   </main>
+  <script>
+    import '../../scripts/demos';
+  </script>
 </BaseLayout>

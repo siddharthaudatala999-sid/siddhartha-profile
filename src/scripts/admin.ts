@@ -294,11 +294,38 @@ function imageUploader(opts: {
 }
 
 // ---- section renderers
+type Opening = NonNullable<Profile['profile']['hero']>;
+
+/** The sentences at the top of the page. They share one draft, so clearing one field does not lose the others. */
+function openingFields(d: Profile) {
+  const now = d.profile.hero;
+  const draft = { role: now?.role ?? '', line: now?.line ?? '', sub: now?.sub ?? '', before: now?.before ?? '' };
+  const field = (key: keyof Opening, opts: { label: string; hint?: string; maxLength?: number; wide?: boolean }) =>
+    textField({
+      ...opts,
+      value: draft[key],
+      onChange: (v) => {
+        draft[key] = v.trim();
+        const { role, line, sub, before } = draft;
+        // Without a big line the page shows the headline, and without a role the location.
+        if (line) d.profile.hero = { role: role || d.profile.location, line, ...(sub && { sub }), ...(before && { before }) };
+        else delete d.profile.hero;
+      },
+      path: `profile.hero.${key}`,
+    });
+  return [
+    field('role', { label: 'Role, next to your name' }),
+    field('line', { label: 'Big line (max 90 chars)', maxLength: 90, hint: 'One or two short sentences; each one starts on its own line.' }),
+    field('sub', { label: 'Under the ring', wide: true }),
+    field('before', { label: 'Where you work now, and before', wide: true }),
+  ];
+}
+
 function renderProfilePanel(panel: HTMLElement, d: Profile) {
   panel.textContent = '';
   panel.append(
     el('h2', { text: 'Profile & Photos' }),
-    el('p', { className: 'a-lead', text: 'Your LinkedIn-style header, DP, cover photo, links, and Cal.com booking handle.' }),
+    el('p', { className: 'a-lead', text: 'The words at the top of the page, your photos, links, and Cal.com booking handle.' }),
     el('div', { className: 'a-section' }, [
       el('h3', { text: 'Identity' }),
       el('div', { className: 'a-grid two' }, [
@@ -308,7 +335,7 @@ function renderProfilePanel(panel: HTMLElement, d: Profile) {
           label: 'Headline (max 90 chars)',
           value: d.profile.headline,
           maxLength: 90,
-          hint: 'Fits cleanly above the fold on mobile (375px).',
+          hint: 'What Google and LinkedIn show under your name.',
           wide: true,
           onChange: (v) => (d.profile.headline = v),
           path: 'profile.headline',
@@ -330,16 +357,20 @@ function renderProfilePanel(panel: HTMLElement, d: Profile) {
       ]),
     ]),
     el('div', { className: 'a-section' }, [
-      el('h3', { text: 'Photos (DP & Cover)' }),
+      el('h3', { text: 'Top of the page' }),
+      el('div', { className: 'a-grid two' }, openingFields(d)),
+    ]),
+    el('div', { className: 'a-section' }, [
+      el('h3', { text: 'Photos' }),
       el('div', { className: 'a-grid' }, [
         imageUploader({
-          label: 'Profile Photo (DP)',
+          label: 'Profile photo (bottom of every page)',
           currentRef: d.profile.avatar,
           baseName: 'avatar',
           onUploaded: (ref) => (d.profile.avatar = ref),
         }),
         imageUploader({
-          label: 'Cover Banner Photo',
+          label: 'Wide photo (page not found)',
           currentRef: d.profile.cover,
           baseName: 'cover',
           widePreview: true,
@@ -454,6 +485,20 @@ function renderAboutPanel(panel: HTMLElement, d: Profile) {
   panel.append(
     el('h2', { text: 'About & Principles' }),
     el('p', { className: 'a-lead', text: '3 short bio paragraphs, skills chips, and 3 AI-building principles.' }),
+    el('div', { className: 'a-section' }, [
+      el('h3', { text: 'Sentence above the projects' }),
+      textField({
+        label: 'One sentence (max 90 chars)',
+        value: d.about.claim ?? '',
+        maxLength: 90,
+        hint: 'Empty: the heading is "Projects".',
+        onChange: (v) => {
+          if (v.trim()) d.about.claim = v.trim();
+          else delete d.about.claim;
+        },
+        path: 'about.claim',
+      }),
+    ]),
     el('div', { className: 'a-section' }, [el('h3', { text: 'Bio Paragraphs' }), paras]),
     el('div', { className: 'a-section' }, [
       el('h3', { text: 'Skills Chips' }),
@@ -545,6 +590,18 @@ function renderProjectsPanel(panel: HTMLElement, d: Profile) {
             label: 'Financial project (displays Not financial advice disclaimer)',
             checked: Boolean(proj.financial),
             onChange: (v) => (proj.financial = v),
+          }),
+          textField({
+            label: 'What it refuses (max 90 chars)',
+            value: proj.refuses ?? '',
+            maxLength: 90,
+            hint: 'The big sentence on the card and on its LinkedIn picture. Empty: the problem is shown instead.',
+            wide: true,
+            onChange: (v) => {
+              if (v.trim()) proj.refuses = v.trim();
+              else delete proj.refuses;
+            },
+            path: `projects.${idx}.refuses`,
           }),
           textField({ label: 'Problem', value: proj.problem, multiline: true, rows: 2, wide: true, onChange: (v) => (proj.problem = v), path: `projects.${idx}.problem` }),
           textField({ label: 'Built', value: proj.built, multiline: true, rows: 2, wide: true, onChange: (v) => (proj.built = v), path: `projects.${idx}.built` }),

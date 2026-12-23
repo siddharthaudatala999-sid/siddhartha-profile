@@ -6,6 +6,7 @@ import SectionNav from '../components/SectionNav.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import HowIBuild from '../components/HowIBuild.astro';
 import Contact from '../components/Contact.astro';
+import LastPhoto from '../components/LastPhoto.astro';
 import CaseStudyDialog from '../components/CaseStudyDialog.astro';
 import { external, formatDay, formatMonth } from '../lib/format';
 
@@ -17,100 +18,101 @@ const experience = allExperience.filter((e) => !e.hidden);
 const education = allEducation.filter((ed) => !ed.hidden);
 const writing = allWriting.filter((w) => !w.hidden);
 const href = (url: string) => (external(url) ? url : '#contact');
+// The kind stands under each title, so a title does not have to repeat it.
+const short = (t: string) => t.replace(/^Build note: (.)/, (_, c: string) => c.toUpperCase());
 const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as const;
 ---
 
 <BaseLayout title={`${profile.name} - Gen AI engineer, Toronto`} description={profile.headline} ogSlug="home" person>
-  <Header profile={profile} />
   <SectionNav />
-  <main id="main" class="mx-auto max-w-[960px] px-5">
-    <section class="measure py-10 sm:py-14" aria-labelledby="now-h">
-      <div class="hairline rounded-xl bg-surface px-5 py-4">
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 id="now-h" class="text-sm font-semibold">Now</h2>
-          <time class="eyebrow" datetime={now.date}>{formatDay(now.date)}</time>
-        </div>
-        <ul class="mt-2 space-y-1 text-[0.9375rem] text-muted">
-          {now.lines.map((l) => <li>{l}</li>)}
-        </ul>
-      </div>
-    </section>
-
-    <section id="about" class="measure py-14 sm:py-20" aria-labelledby="about-h">
-      <h2 id="about-h" class="text-2xl font-semibold">About</h2>
-      <div class="mt-5 space-y-4">
-        {about.paragraphs.map((p) => <p>{p}</p>)}
-      </div>
-      <h3 class="eyebrow mt-10">Skills</h3>
-      <ul class="mt-3 flex flex-wrap gap-2" aria-label="Skills">
-        {about.skills.map((s) => <li class="chip">{s}</li>)}
-      </ul>
-
-      <h3 class="eyebrow mt-12">Principles</h3>
-      <ol class="mt-4 divide-y divide-line border-y border-line">
-        {about.principles.map((p, i) => (
-          <li class="flex gap-5 py-5">
-            <span class="font-mono text-sm text-accent" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <p class="font-semibold">{p.title}</p>
-              <p class="mt-1 text-muted">{p.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section id="projects" class="py-14 sm:py-20" aria-labelledby="projects-h">
-      <h2 id="projects-h" class="text-2xl font-semibold">Projects</h2>
-      <p class="mt-2 text-muted">Four things I am building. Each one has a short case study.</p>
-      <ul class="mt-8 grid gap-5 sm:grid-cols-2">
+  <Header profile={profile} nodes={howIBuild.nodes} />
+  <main id="main">
+    <section id="projects" class="wide band" aria-labelledby="projects-h">
+      <h2 id="projects-h" class="title">{about.claim ?? 'Projects'}</h2>
+      <p class="lead">Four things I am building. Each has a small working copy: try to get past it.</p>
+      <ul class="cards">
         {projects.map((p) => (
-          <li class="flex"><ProjectCard project={p} linkedin={profile.links.linkedin} /></li>
+          <li><ProjectCard project={p} linkedin={profile.links.linkedin} /></li>
         ))}
       </ul>
     </section>
 
     <HowIBuild data={howIBuild} />
 
-    <section id="experience" class="measure py-14 sm:py-20" aria-labelledby="exp-h">
-      <h2 id="exp-h" class="text-2xl font-semibold">Experience</h2>
-      <ol class="timeline mt-6">
+    <section class="wide band row" aria-labelledby="now-h">
+      <div>
+        <h2 id="now-h" class="title">Now</h2>
+        <p class="lead">Written on <time datetime={now.date}>{formatDay(now.date)}</time></p>
+      </div>
+      <ul class="now">
+        {now.lines.map((l) => <li>{l}</li>)}
+      </ul>
+    </section>
+
+    <section id="about" class="wide band row" aria-labelledby="about-h">
+      <h2 id="about-h" class="title">About</h2>
+      <div>
+        <div class="text about-text">
+          {about.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        <h3 class="sub mt-10">Principles</h3>
+        <ul class="rules">
+          {about.principles.map((p) => (
+            <li>
+              <p class="font-bold">{p.title}</p>
+              <p>{p.body}</p>
+            </li>
+          ))}
+        </ul>
+        <h3 class="sub mt-10">Skills</h3>
+        <ul class="skills" aria-label="Skills">
+          {about.skills.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section id="experience" class="wide band" aria-labelledby="exp-h">
+      <h2 id="exp-h" class="title">Experience</h2>
+      <ol class="timeline">
         {experience.map((e) => (
-          <li>
-            <p class="font-semibold">{e.role} <span class="font-normal text-muted">· {e.org}</span></p>
-            <p class="eyebrow mt-0.5 normal-case">{formatMonth(e.start)} – {e.end ? formatMonth(e.end) : 'Present'}{e.client ? ` · Client: ${e.client}` : ''}</p>
-            <ul class="mt-3 list-disc space-y-1.5 pl-5 text-muted marker:text-line">
-              {e.bullets.map((b) => <li>{b}</li>)}
-            </ul>
+          <li class="row job">
+            <div>
+              <p class="job-org">{e.org}</p>
+              {e.client && <p class="quiet">for {e.client}</p>}
+              <p class="quiet">{formatMonth(e.start)} to {e.end ? formatMonth(e.end) : 'now'}</p>
+            </div>
+            <div>
+              <h3 class="job-role">{e.role.trim()}</h3>
+              <ul>
+                {e.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+            </div>
           </li>
         ))}
       </ol>
 
-      <h3 class="eyebrow mt-12">Education</h3>
-      <ol class="timeline mt-6">
+      <h3 class="sub mt-14">Education</h3>
+      <ol class="timeline">
         {education.map((ed) => (
-          <li>
-            <p class="font-semibold">{ed.school}</p>
-            <p class="text-muted">{ed.credential}</p>
-            <p class="eyebrow mt-0.5 normal-case">{ed.period}</p>
+          <li class="row job">
+            <p class="quiet">{ed.period}</p>
+            <div>
+              <p class="job-org">{ed.school}</p>
+              <p>{ed.credential}</p>
+            </div>
           </li>
         ))}
       </ol>
     </section>
 
-    <section id="writing" class="measure py-14 sm:py-20" aria-labelledby="writing-h">
-      <h2 id="writing-h" class="text-2xl font-semibold">Writing</h2>
-      <ul class="mt-5 divide-y divide-line border-y border-line">
+    <section id="writing" class="wide band row" aria-labelledby="writing-h">
+      <h2 id="writing-h" class="title">Writing</h2>
+      <ul class="posts">
         {writing.map((w) => (
           <li>
-            <a
-              class="group flex flex-col gap-1 py-4 no-underline sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-              href={href(w.url)}
-              rel="noopener noreferrer"
-              target={external(w.url) ? '_blank' : undefined}
-            >
-              <span class="font-medium text-fg group-hover:text-accent">{w.title}</span>
-              <span class="eyebrow shrink-0 normal-case">{kindLabel[w.kind]} · <time datetime={w.date}>{formatDay(w.date)}</time></span>
+            <a href={href(w.url)} rel="noopener noreferrer" target={external(w.url) ? '_blank' : undefined}>
+              <span class="post-title">{short(w.title)}</span>
+              <span class="quiet">{kindLabel[w.kind]}, <time datetime={w.date}>{formatDay(w.date)}</time></span>
             </a>
           </li>
         ))}
@@ -118,9 +120,13 @@ const kindLabel = { linkedin: 'LinkedIn post', 'build-note': 'Build note' } as c
     </section>
 
     <Contact profile={profile} />
+    <LastPhoto />
     {projects.map((p) => <CaseStudyDialog project={p} />)}
   </main>
   <script>
+    import '../scripts/ring';
+    import '../scripts/demos';
+    import '../scripts/small';
     import '../scripts/project-dialog';
     import '../scripts/booking';
     import '../scripts/contact-form';

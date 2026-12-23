@@ -1,56 +1,52 @@
 ---
-// "How I build": semantic HTML + decorative inline SVG connectors, themed purely via CSS tokens.
-// <1024px: a vertical architectural rail (one node per row). >=1024px: a five-node flow, then the loop.
+// "How I build": the five people of the photo at the top, each with a role, joined by the same line of light, and
+// then the way every change goes. Faces are cut from that photo and stay turned the way they are in it.
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import founder from '../assets/images/team/founder.jpg';
+import po from '../assets/images/team/po.jpg';
+import lead from '../assets/images/team/lead.jpg';
+import dev from '../assets/images/team/dev.jpg';
+import small from '../assets/images/team/small.jpg';
 
 type Data = CollectionEntry<'profile'>['data']['howIBuild'];
 interface Props {
   data: Data;
 }
 const { data } = Astro.props;
+const faces: Record<string, ImageMetadata> = { founder, po, lead, dev, small };
 const last = data.nodes.length - 1;
 ---
 
-<section id="how-i-build" class="how mx-auto max-w-[960px] py-14 sm:py-20" aria-labelledby="how-h">
-  <div class="measure">
-    <h2 id="how-h" class="text-2xl font-semibold">How I Build</h2>
-    <p class="mt-3 text-muted">{data.intro}</p>
-  </div>
+<section id="how-i-build" class="wide band" aria-labelledby="how-h">
+  <h2 id="how-h" class="title">How I Build</h2>
+  <p class="lead">{data.intro}</p>
 
-  <h3 class="eyebrow mt-10">The team</h3>
-  <ol class="flow mt-4" aria-label="Who does what, in order of hand-off">
+  <ol class="flow" aria-label="Who does what, in order of hand-off">
     {
       data.nodes.map((n, i) => (
         <li class="flow-node" data-node={n.id}>
-          <span class="flow-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="flow-face">
+            {faces[n.id] && <Image src={faces[n.id]!} alt="" width={480} height={384} widths={[208, 320, 480]} sizes="(min-width: 1024px) 19vw, 104px" format="webp" quality={70} loading="lazy" decoding="async" />}
+          </div>
           <p class="flow-label">{n.label}</p>
           <p class="flow-role">{n.role}</p>
-          {i < last && (
-            <svg class="conn" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-              <path class="conn-line" d="M12 0v16" />
-              <path class="conn-head" d="M6.5 11.5 12 17l5.5-5.5" />
-            </svg>
-          )}
+          {i < last && <span class="conn" aria-hidden="true"><span class="conn-line"></span></span>}
         </li>
       ))
     }
   </ol>
 
-  <h3 class="eyebrow mt-12">The loop, every change</h3>
-  <ol class="loop mt-4" aria-label="Debate, consensus, build, review, merge">
+  <h3 class="sr-only">The loop, every change</h3>
+  <ol class="loop" aria-label={data.loop.map((s) => s.label).join(', ')}>
     {
-      data.loop.map((s, i) => (
+      data.loop.map((s) => (
         <li class="loop-step">
-          <span class="loop-dot" aria-hidden="true"></span>
-          <p class="loop-label"><span class="loop-n" aria-hidden="true">{i + 1}</span>{s.label}</p>
+          <p class="loop-label">{s.label}</p>
           <p class="loop-note">{s.note}</p>
         </li>
       ))
     }
   </ol>
-  <p class="loop-repeat" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18.5 3v4h-4M5.5 21v-4h4" /></svg>
-    Then back to Debate for the next slice
-  </p>
-  {data.note && <p class="measure mt-8 text-sm text-muted">{data.note}</p>}
+  {data.note && <p class="lead">{data.note}</p>}
 </section>

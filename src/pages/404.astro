@@ -1,11 +1,18 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { profileEntry } from '../lib/seo';
+
+const { profile } = await profileEntry();
 ---
 
 <BaseLayout title="Page not found - Siddhartha Udatala" description="This page does not exist.">
-  <main id="main" class="mx-auto max-w-[780px] px-5 py-14 sm:py-20">
-    <h1 class="text-3xl font-semibold">Page not found</h1>
-    <p class="mt-3 text-muted">That page does not exist.</p>
-    <p class="mt-6"><a class="btn btn-primary" href="/">Back home</a></p>
+  <main id="main">
+    <Image src={profile.cover} alt="" widths={[640, 1200, 1800]} sizes="100vw" width={1800} height={640} format="webp" quality={68} class="lost" loading="eager" decoding="async" />
+    <div class="wide band">
+      <h1 class="title">Page not found</h1>
+      <p class="lead">That page does not exist. The rest of the site does.</p>
+      <p class="mt-6"><a class="btn btn-primary" href="/">Back home</a></p>
+    </div>
   </main>
 </BaseLayout>

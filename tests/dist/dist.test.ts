@@ -152,11 +152,14 @@ describe('JS budget & headers', () => {
   it('first-party public JS (files + inline, excluding /admin/) is <= 10KB gzip', () => {
     const publicHtml = html.filter((f) => !rel(f).startsWith('/admin/'));
     const referencedJs = new Set<string>();
+    // A script counts with everything it imports: shared code lands in a file of its own that no page names.
+    const count = (p: string) => {
+      if (!files.includes(p) || referencedJs.has(p)) return;
+      referencedJs.add(p);
+      for (const m of read(p).matchAll(/["']\.\/([^"']+\.js)["']/g)) count(join(p, '..', m[1]!));
+    };
     for (const f of publicHtml) {
-      for (const m of read(f).matchAll(/<script[^>]+src="([^"]+\.js)"/g)) {
-        const p = join(dist, m[1]!.replace(/^\//, ''));
-        if (files.includes(p)) referencedJs.add(p);
-      }
+      for (const m of read(f).matchAll(/<script[^>]+src="([^"]+\.js)"/g)) count(join(dist, m[1]!.replace(/^\//, '')));
     }
     const js = [...referencedJs].map((f) => readFileSync(f));
     const inline = publicHtml.flatMap((f) => inlineScripts(read(f)).map((c) => Buffer.from(c)));
@@ -208,7 +211,9 @@ describe('JS budget & headers', () => {
 });
 
 describe('PR 4: OG images', () => {
-  const slugs = ['home', 'covalenbridge', 'nirman', 'artha-ai', 'niyat'];
+  // The homepage picture holds a photo, so it is a JPEG; the project cards are PNG.
+  const slugs = ['covalenbridge', 'nirman', 'artha-ai', 'niyat'];
+  const pictures = ['home.jpg', ...slugs.map((s) => `${s}.png`)];
   const MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
   it.each(slugs)('og/%s.png is a 1200x630 PNG under 300KB', (slug) => {
@@ -220,17 +225,27 @@ describe('PR 4: OG images', () => {
     expect(png.length).toBeLessThan(300 * 1024);
   });
 
-  it('emits exactly the five OG images', () => {
-    expect(files.filter((f) => f.includes('/og/')).map(rel).sort()).toEqual(slugs.map((s) => `/og/${s}.png`).sort());
+  it('og/home.jpg is a 1200x630 JPEG under 300KB', () => {
+    const jpg = readFileSync(join(dist, 'og/home.jpg'));
+    expect(jpg.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+    // The size stands in the frame header (SOF0 or SOF2), after a length and a bit depth.
+    let at = 2;
+    while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+    expect([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)]).toEqual([1200, 630]);
+    expect(jpg.length).toBeLessThan(300 * 1024);
+    expect(jpg.includes('Exif')).toBe(false); // no camera or place data from the photo
   });
 
-  it('every page references its own content-hashed OG image (v = sha256 of the PNG bytes)', () => {
-    const pages: [string, string][] = [['index.html', 'home'], ...slugs.slice(1).map((s): [string, string] => [`projects/${s}/index.html`, s])];
-    for (const [page, slug] of pages) {
+  it('emits exactly the five OG images', () => {
+    expect(files.filter((f) => f.includes('/og/')).map(rel).sort()).toEqual(pictures.map((p) => `/og/${p}`).sort());
+  });
+
+  it('every page references its own content-hashed OG image (v = sha256 of the image bytes)', () => {
+    const pages: [string, string][] = [['index.html', 'home.jpg'], ...slugs.map((s): [string, string] => [`projects/${s}/index.html`, `${s}.png`])];
+    for (const [page, picture] of pages) {
       const t = read(join(dist, page));
-      const png = readFileSync(join(dist, `og/${slug}.png`));
-      const v = createHash('sha256').update(png).digest('hex').slice(0, 10);
-      const url = `https://siddharthaudatala.com/og/${slug}.png?v=${v}`;
+      const v = createHash('sha256').update(readFileSync(join(dist, 'og', picture))).digest('hex').slice(0, 10);
+      const url = `https://siddharthaudatala.com/og/${picture}?v=${v}`;
       expect(t, page).toContain(`<meta property="og:image" content="${url}">`);
       expect(t, page).toContain(`<meta name="twitter:image" content="${url}">`);
     }
@@ -248,7 +263,7 @@ describe('PR 4: SEO meta', () => {
     for (const needle of [
       '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:type"', '<meta property="og:site_name"',
       '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
-      '<meta property="og:image:type" content="image/png">', '<meta name="twitter:card" content="summary_large_image">',
+      `<meta property="og:image:type" content="image/${path === '/' ? 'jpeg' : 'png'}">`, '<meta name="twitter:card" content="summary_large_image">',
     ]) expect(t, needle).toContain(needle);
     expect(t).toMatch(/<meta property="og:image:alt" content="[^"]{5,}">/);
     expect(t).toMatch(/<meta name="description" content="[^"]+">/);
@@ -294,7 +309,7 @@ describe('PR 4: JSON-LD hygiene', () => {
     expect(data['@type']).toBe('Person');
     expect(data.name).toBe('Siddhartha Udatala');
     expect(data.url).toBe('https://siddharthaudatala.com/');
-    expect(data.image).toMatch(/^https:\/\/siddharthaudatala\.com\/og\/home\.png\?v=[0-9a-f]{10}$/);
+    expect(data.image).toMatch(/^https:\/\/siddharthaudatala\.com\/og\/home\.jpg\?v=[0-9a-f]{10}$/);
   });
 
   it('has no email/telephone keys, no phone/email/mailto/tel values', () => {
@@ -342,12 +357,15 @@ describe('PR 4: How I build diagram markup', () => {
   const section = /<section id="how-i-build"[\s\S]*?<\/section>/.exec(t)![0];
   it('has the five team nodes in order and the five loop steps as semantic lists', () => {
     expect([...section.matchAll(/<p class="flow-label">([^<]+)</g)].map((m) => m[1])).toEqual(['Siddhu (me)', 'Neon', 'Claude Opus', 'Claude Sonnet', 'Cheaper models']);
-    expect([...section.matchAll(/<\/span>([A-Z][a-z]+)<\/p><p class="loop-note"/g)].map((m) => m[1])).toEqual(['Debate', 'Consensus', 'Build', 'Review', 'Merge']);
+    expect([...section.matchAll(/<p class="loop-label">([^<]+)<\/p>/g)].map((m) => m[1])).toEqual(['Debate', 'Consensus', 'Build', 'Review', 'Go live']);
     expect(section.match(/<ol class="flow/g)?.length).toBe(1);
   });
-  it('connectors are decorative inline SVG (aria-hidden, token-coloured, no <img>)', () => {
-    expect(section.match(/<svg class="conn"[^>]*aria-hidden="true"/g)?.length).toBe(4);
-    expect(section).not.toMatch(/<img|<image|fill="#|stroke="#/);
+  it('connectors and faces are decoration: hidden or with an empty alt text, and coloured by tokens', () => {
+    expect(section.match(/<span class="conn" aria-hidden="true"/g)?.length).toBe(4);
+    const faces = section.match(/<img[^>]*>/g) ?? [];
+    expect(faces.length).toBe(5);
+    for (const img of faces) expect(img).toMatch(/\salt(=""|\s|>)/);
+    expect(section).not.toMatch(/<image|fill="#|stroke="#/);
   });
 });
 

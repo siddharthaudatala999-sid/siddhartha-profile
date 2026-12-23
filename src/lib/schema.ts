@@ -24,6 +24,8 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
       stage: z.enum(['POC', 'Beta', 'Live']),
       stack: z.array(text).min(1),
       metric: text.nullable(),
+      // One sentence: what this project will not do. Optional; shown large on the card, next to its small demo.
+      refuses: text.max(90).optional(),
       previewImage: image(),
       ctaLabel: text,
       ctaType: z.enum(['talk', 'follow']),
@@ -42,6 +44,8 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
           name: text,
           location: text,
           headline: text.max(90),
+          // Words at the top of the homepage. Optional: without them the headline and location are shown.
+          hero: z.object({ role: text, line: text.max(90), sub: text.optional(), before: text.optional() }).strict().optional(),
           avatar: image(),
           avatarAlt: text,
           cover: image(),
@@ -62,6 +66,8 @@ export function createProfileSchema<I extends z.ZodType>(image: () => I) {
       about: z
         .object({
           paragraphs: z.array(text).length(3),
+          // Heading above the projects. Optional: without it the section is called "Projects".
+          claim: text.max(90).optional(),
           skills: z.array(text).min(1),
           principles: z.array(z.object({ title: text, body: text }).strict()).length(3),
         })

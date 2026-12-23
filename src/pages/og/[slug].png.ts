@@ -4,8 +4,7 @@ import { ogSpec, profileEntry } from '../../lib/seo';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const d = await profileEntry();
-  const slugs = ['home', ...d.projects.filter((p) => !p.hidden).map((p) => p.slug)];
-  return slugs.map((slug) => ({ params: { slug } }));
+  return d.projects.filter((p) => !p.hidden).map((p) => ({ params: { slug: p.slug } }));
 };
 
 export const GET: APIRoute = async ({ params }) => {

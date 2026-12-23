@@ -1,0 +1,86 @@
+---
+// The photo of five of me in a mirror room, with a light that runs from palm to palm. It is the build loop:
+// me, four AI roles, and a button that stays shut until a person presses it. Names come from howIBuild.nodes.
+import { Picture } from 'astro:assets';
+import photo from '../assets/images/hero-ring.jpg';
+import { ARMS as arms, TAGS } from '../lib/arms';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  nodes: CollectionEntry<'profile'>['data']['howIBuild']['nodes'];
+}
+const { nodes } = Astro.props;
+const name = (id: string) => nodes.find((n) => n.id === id)?.label;
+const [po, dev, small, lead] = ['po', 'dev', 'small', 'lead'].map(name);
+const cast = po && dev && small && lead ? { po, dev, small, lead } : null;
+
+const tags = cast ? TAGS.map((t) => ({ ...t, words: cast[t.id].split(' ') })) : [];
+const alt = cast
+  ? `Five of me in a ring in a room of blue and cream striped mirrors, palms pressed together. Here the other four stand for ${cast.po}, ${cast.dev}, ${cast.small.toLowerCase()} and ${cast.lead}.`
+  : 'Five of me in a ring in a room of blue and cream striped mirrors, palms pressed together.';
+const say = cast && {
+  1: `${cast.po} says what it must do.`,
+  2: `${cast.dev} builds it.`,
+  3: `${cast.small} do the small jobs.`,
+  4: `${cast.lead} reads every line.`,
+  wait: 'Built and reviewed. Now it waits for me.',
+  live: 'You pressed it, so it is live.',
+  early: `Not yet. ${cast.lead} has not read it.`,
+  stuck: `${cast.lead}: one check could not finish.`,
+  shut: 'Unfinished is not a pass. The button stays shut.',
+  back: `${cast.lead} found a mistake. It goes back.`,
+  fix: `${cast.dev} fixes it.`,
+  again: `${cast.lead} reads it again.`,
+};
+---
+
+<figure class="hands" data-ring={say ? JSON.stringify(say) : undefined} data-at="0">
+  <div class="hands-photo">
+    <Picture
+      src={photo}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={[480, 750, 1080, 1640]}
+      sizes="(min-width: 1024px) 64vw, 100vw"
+      quality={62}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    {
+      cast && (
+        <svg class="hands-over" viewBox="0 0 1400 1120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="hands-lamp">
+              <path fill="#fff" d="M0 0H1400V1120H0Z" />
+              <path fill="#000" d="M612 0 655 560H745L785 0Z" />
+            </mask>
+            <path id="hands-arms" d={arms} pathLength="100" />
+          </defs>
+          <g mask="url(#hands-lamp)">
+            <path class="hands-glow hands-far" d={arms} pathLength="100" />
+            <path class="hands-glow" d={arms} pathLength="100" />
+            <path class="hands-light" d={arms} pathLength="100" />
+          </g>
+          <g class="hands-tape">
+            <use href="#hands-arms" class="tape-edge" />
+            <use href="#hands-arms" class="tape-blue" />
+            <use href="#hands-arms" class="tape-cream" />
+          </g>
+          {tags.map((t) => (
+            <text class="hands-name" data-tag={t.at} x={t.x} y={t.y} transform={`rotate(${t.turn} ${t.x} ${t.y})`}>
+              {t.words.length > 1 ? t.words.map((w, i) => <tspan x={t.x} dy={i ? '1.02em' : 0}>{w}</tspan>) : t.words[0]}
+            </text>
+          ))}
+          <text class="hands-name hands-me" x="648" y="1003">me</text>
+        </svg>
+      )
+    }
+  </div>
+  <figcaption class="hands-cap">
+    <p class="hands-say" data-say>{say ? say.wait : 'Five of me in a ring.'}</p>
+    <p class="hands-note">A real photo<span>, in a mirror room</span>.</p>
+  </figcaption>
+  {cast && <button type="button" class="hands-go" data-go hidden>Go live</button>}
+  {cast && <button type="button" class="hands-new" data-new hidden>Start a new one</button>}
+</figure>
