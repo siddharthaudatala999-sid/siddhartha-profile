@@ -98,7 +98,7 @@ test.describe('LIVE read-only verification (https://siddharthaudatala.com/)', ()
       '/projects/nirman/',
       '/projects/artha-ai/',
       '/projects/niyat/',
-      '/og/home.png',
+      '/og/home.jpg',
       '/og/covalenbridge.png',
       '/og/nirman.png',
       '/og/artha-ai.png',
@@ -115,6 +115,11 @@ test.describe('LIVE read-only verification (https://siddharthaudatala.com/)', ()
       expect.soft(res.status(), `GET ${r}`).toBe(200);
     }
     liveReport.routes = routeResults;
+
+    // The address of the old share picture is in links people have already sent: it leads to the new one.
+    const oldPicture = await liveGet.get('/og/home.png');
+    expect.soft(oldPicture.status(), 'GET /og/home.png').toBe(301);
+    expect.soft(oldPicture.headers()['location'], 'where /og/home.png leads').toBe('/og/home.jpg');
 
     // Root HTML headers & SHA-256 comparison against local dist/index.html
     const rootRes = await liveGet.get('/');
