@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "check": "node scripts/gen-admin-snapshot.mjs && astro check && tsc --noEmit && eslint .",
     "mock:audit": "tsx scripts/mock-audit.ts",
+    "resume": "node scripts/make-resume.mjs",
     "test:dist": "node scripts/gen-admin-snapshot.mjs && vitest run",
     "test:e2e": "node scripts/gen-admin-snapshot.mjs && playwright test",
     "test:visitors": "node scripts/gen-admin-snapshot.mjs && playwright test -c playwright.visitors.config.ts",
