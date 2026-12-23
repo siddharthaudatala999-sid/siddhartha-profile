@@ -9,6 +9,11 @@ profile:
   name: "Siddhartha Udatala"
   location: "Toronto, Canada"
   headline: "Gen AI engineer building products people actually use"
+  hero:
+    role: "Gen AI engineer in Toronto, Canada"
+    line: "One of these is me. The other four are AI."
+    sub: "They debate, build and review. Nothing goes live unless I press the button."
+    before: "Now at Tata Consultancy Services, for Canada's largest bank. Before that, Capital One and KPMG."
   avatar: "../assets/images/avatar.jpg"
   avatarAlt: "Monogram avatar for Siddhartha Udatala"
   cover: "../assets/images/cover.jpg"
@@ -45,7 +50,8 @@ about:
   paragraphs:
     - "I build practical AI products end to end, and I care most about the parts that decide whether they can be trusted: failing safely, honest evaluation and written decisions."
     - "By day I work as a Gen AI engineer at TCS on systems for Canada's largest bank. By night I build my own products: a compliance-first cross-border chemicals pipeline, an idea-to-company pipeline, a zero-trust research system for markets, and the agent tooling that builds them."
-    - "I would rather ship a tool that says \"I can't verify this\" than one that guesses. Most of my code is the part that refuses."
+    - "I would rather ship a tool that says \"I can't verify this\" than one that guesses."
+  claim: "Most of my code is the part that refuses."
   skills:
     - "Python"
     - "LangGraph"
@@ -75,6 +81,7 @@ projects:
       - "LangGraph"
       - "React"
     metric: null
+    refuses: "If one check does not answer, nobody gets a yes."
     previewImage: "../assets/images/projects/covalenbridge.svg"
     ctaLabel: "Talk to me about this"
     ctaType: "talk"
@@ -96,6 +103,7 @@ projects:
       - "LiteLLM"
       - "Docker"
     metric: null
+    refuses: "Change one digit after I approve it, and it will not run."
     previewImage: "../assets/images/projects/nirman.svg"
     ctaLabel: "Follow along"
     ctaType: "follow"
@@ -117,6 +125,7 @@ projects:
       - "LangGraph"
       - "FastAPI"
     metric: null
+    refuses: "Fourteen tries. None was good enough, and I say so."
     previewImage: "../assets/images/projects/artha-ai.svg"
     ctaLabel: "Talk to me about this"
     ctaType: "talk"
@@ -137,6 +146,7 @@ projects:
       - "OS sandbox"
       - "OpenRouter"
     metric: null
+    refuses: "At the spending limit, the agent gets a no, not a warning."
     previewImage: "../assets/images/projects/niyat.svg"
     ctaLabel: "Follow along"
     ctaType: "follow"
@@ -146,7 +156,7 @@ projects:
       learned: "Two release-blocking bugs (P0) were in the landing step itself, including landing a task branch that changed after review. Review catches the agent's mistakes, but the orchestrator needs the same scrutiny."
       next: "Verify on Linux and WSL2, and widen the beta beyond a private group."
 howIBuild:
-  intro: "A small AI team with clear roles. I decide, the agents debate and build, another vendor's model reviews, and nothing merges unless I press the button."
+  intro: "A small AI team with clear roles. I decide, the agents debate and build, a different model reviews every line, and nothing goes live unless I press the button."
   loop:
     - label: "Debate"
       note: "Options argued out in the open"
@@ -155,13 +165,13 @@ howIBuild:
     - label: "Build"
       note: "Small, reviewable slices"
     - label: "Review"
-      note: "Line-by-line before merge"
-    - label: "Merge"
+      note: "Every line, by another model"
+    - label: "Go live"
       note: "Only I press the button"
   nodes:
     - id: "founder"
       label: "Siddhu (me)"
-      role: "Decisions and merges"
+      role: "Decides and approves"
     - id: "po"
       label: "Neon"
       role: "Product owner"

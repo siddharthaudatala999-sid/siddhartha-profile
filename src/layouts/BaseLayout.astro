@@ -44,7 +44,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content="en_CA" />
           <meta property="og:image" content={image} />
-          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:type" content={ogSlug === 'home' ? 'image/jpeg' : 'image/png'} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
           <meta property="og:image:alt" content={`${title} - preview card`} />
@@ -58,7 +58,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
     }
     {jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/radio-canada-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>

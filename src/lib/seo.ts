@@ -1,9 +1,7 @@
 import { getEntry } from 'astro:content';
 import { DISCLAIMER } from './compliance';
 import { external } from './format';
-import { ogHash, renderOg, type OgSlug, type OgSpec } from './og';
-
-const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
+import { ogFile, ogHash, renderOg, type OgSlug, type OgSpec } from './og';
 
 export async function profileEntry() {
   const entry = await getEntry('profile', 'profile');
@@ -13,23 +11,26 @@ export async function profileEntry() {
 
 export async function ogSpec(slug: OgSlug): Promise<OgSpec> {
   const d = await profileEntry();
+  const { profile } = d;
   if (slug === 'home') {
     return {
-      eyebrow: `Gen AI engineer · ${d.profile.location}`,
-      title: d.profile.name,
-      body: clip(d.profile.headline, 90),
-      tags: ['Currently building', ...d.profile.currentlyBuilding.map((c) => c.label)],
+      kind: 'ring',
+      name: profile.name,
+      role: profile.hero?.role ?? profile.location,
+      line: profile.hero?.line ?? profile.headline,
+      foot: 'siddharthaudatala.com',
     };
   }
   const p = d.projects.find((x) => x.slug === slug);
   if (!p) throw new Error(`unknown og slug ${slug}`);
-  return { eyebrow: `Case study · ${p.stage}`, title: p.name, body: clip(p.problem, 150), tags: p.financial ? [...p.stack.slice(0, 2), DISCLAIMER] : p.stack.slice(0, 3) };
+  const site = `${profile.name}, siddharthaudatala.com`;
+  return { kind: 'card', name: p.name, role: p.stage, line: p.refuses ?? p.name, foot: p.financial ? `${DISCLAIMER}. ${site}` : site };
 }
 
-/** Absolute, content-hashed OG image URL: /og/<slug>.png?v=<hash of the PNG bytes>. */
+/** Absolute, content-hashed share image URL: /og/<file>?v=<hash of the bytes>. */
 export async function ogImageUrl(slug: OgSlug, site: URL | string): Promise<string> {
   const hash = ogHash(await renderOg(await ogSpec(slug)));
-  return new URL(`/og/${slug}.png?v=${hash}`, site).href;
+  return new URL(`/og/${ogFile(slug)}?v=${hash}`, site).href;
 }
 
 /** Person JSON-LD. Deliberately has no email or telephone (D5/D7). [MOCK] URLs are never emitted. */

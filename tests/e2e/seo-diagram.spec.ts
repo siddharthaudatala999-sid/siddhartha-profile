@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 
 const THEMES = ['light', 'dark'] as const;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const SLUGS = ['home', 'covalenbridge', 'nirman', 'artha-ai', 'niyat'] as const;
+const PICTURES = [['home.jpg', 'image/jpeg'], ['covalenbridge.png', 'image/png'], ['nirman.png', 'image/png'], ['artha-ai.png', 'image/png'], ['niyat.png', 'image/png']] as const;
 
 const boxes = (page: Page, sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => {
   const r = e.getBoundingClientRect();
@@ -30,7 +30,8 @@ test.describe('How I build diagram', () => {
       }
       const sizes = await page.locator('#how-i-build .flow-label, #how-i-build .flow-role, #how-i-build .loop-note').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(15); // real text at native size, never a shrunken image
-      expect(await page.locator('#how-i-build img').count()).toBe(0);
+      await expect(page.locator('#how-i-build img')).toHaveCount(5); // faces only, and they say nothing the text does not
+      for (const alt of await page.locator('#how-i-build img').evaluateAll((els) => els.map((e) => e.getAttribute('alt')))) expect(alt).toBe('');
       const loop = await boxes(page, '#how-i-build .loop-step');
       for (let i = 1; i < loop.length; i++) expect(loop[i]!.y).toBeGreaterThan(loop[i - 1]!.y);
       const m = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
@@ -38,7 +39,7 @@ test.describe('How I build diagram', () => {
     });
   }
 
-  test('1440px: five nodes in one row with right-pointing connectors; loop is a five-column strip', async ({ page }) => {
+  test('1440px: five nodes in one row, joined by connectors; loop is a five-column strip', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const nodes = await boxes(page, '#how-i-build .flow-node');
@@ -73,10 +74,8 @@ test.describe('How I build diagram', () => {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme: theme });
         await page.goto('/');
-        const stroke = await page.locator('#how-i-build .conn-line').first().evaluate((e) => getComputedStyle(e).stroke);
-        expect(stroke).toBe(theme === 'light' ? 'rgb(82, 82, 91)' : 'rgb(161, 161, 170)');
-        const head = await page.locator('#how-i-build .conn-head').first().evaluate((e) => getComputedStyle(e).stroke);
-        expect(head).toBe(theme === 'light' ? 'rgb(79, 70, 229)' : 'rgb(129, 140, 248)');
+        const line = await page.locator('#how-i-build .conn-line').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+        expect(line).toBe(theme === 'light' ? 'rgb(31, 90, 158)' : 'rgb(147, 189, 240)');
         const v = (await new AxeBuilder({ page }).include('#how-i-build').withTags(TAGS).analyze()).violations;
         expect(v.map((x) => x.id)).toEqual([]);
       });
@@ -91,19 +90,19 @@ test.describe('How I build diagram', () => {
 });
 
 test.describe('OG, SEO and analytics in the browser', () => {
-  for (const slug of SLUGS) {
-    test(`/og/${slug}.png serves a 1200x630 image under 300KB`, async ({ request, page }) => {
-      const res = await request.get(`/og/${slug}.png`);
+  for (const [file, type] of PICTURES) {
+    test(`/og/${file} serves a 1200x630 image under 300KB`, async ({ request, page }) => {
+      const res = await request.get(`/og/${file}`);
       expect(res.status()).toBe(200);
-      expect(res.headers()['content-type']).toBe('image/png');
+      expect(res.headers()['content-type']).toBe(type);
       const body = await res.body();
       expect(body.length).toBeLessThan(300 * 1024);
-      const dims = await page.evaluate(async (b64) => {
+      const dims = await page.evaluate(async (src) => {
         const img = new Image();
-        img.src = `data:image/png;base64,${b64}`;
+        img.src = src;
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
-      }, body.toString('base64'));
+      }, `data:${type};base64,${body.toString('base64')}`);
       expect(dims).toEqual([1200, 630]);
     });
   }

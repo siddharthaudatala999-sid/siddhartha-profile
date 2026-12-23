@@ -25,7 +25,7 @@ for (const line of readFileSync(join(dist, '_headers'), 'utf8').split('\n')) {
   }
 }
 const matches = (p, path) => (p.endsWith('/*') ? path.startsWith(p.slice(0, -1)) : p === path);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.png': 'image/png', '.avif': 'image/avif', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.avif': 'image/avif', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
 
 // The real Pages Functions run here with an empty env (no secrets/binding) = the production "preview" path.
 const { onRequest } = await import('../../functions/api/contact.ts');

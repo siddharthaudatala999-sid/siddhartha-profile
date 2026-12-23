@@ -1,5 +1,7 @@
 ---
 // One case-study body, rendered twice: as the /projects/<slug>/ page and inside the homepage <dialog>.
+import Demo from './Demo.astro';
+import { DEMOS } from '../lib/demo-math';
 import { DISCLAIMER } from '../lib/compliance';
 import type { CollectionEntry } from 'astro:content';
 
@@ -23,28 +25,28 @@ const sections = [
 
 <article class="case-study" aria-labelledby={page ? undefined : titleId}>
   {page && <a class="back-link" href="/">← Back to home</a>}
-  <p class="eyebrow mt-6 first:mt-0">Case study</p>
-  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-    <Title id={titleId} tabindex={page ? undefined : -1} class="text-3xl font-semibold leading-tight">{p.name}</Title>
+  <div class="card-head study-head">
+    <Title id={titleId} tabindex={page ? undefined : -1} class="title">{p.name}</Title>
     <span class="stage" data-stage={p.stage}>{p.stage}</span>
   </div>
-  <p class="mt-3 text-lg text-muted">{p.problem}</p>
-  {p.financial && <p class="disclaimer mt-4" data-disclaimer>{DISCLAIMER}</p>}
+  <p class="lead">{p.problem}</p>
+  {p.financial && <p class="disclaimer" data-disclaimer>{DISCLAIMER}</p>}
+  {page && DEMOS.includes(p.slug) && <div class="preview study-demo"><Demo slug={p.slug} /></div>}
 
-  <div class="mt-8 space-y-7">
+  <div class="study-body">
     {sections.map((s) => (
       <section>
-        <Sub class="eyebrow">{s.label}</Sub>
-        <p class="mt-2">{s.body}</p>
+        <Sub class="sub">{s.label}</Sub>
+        <p>{s.body}</p>
       </section>
     ))}
   </div>
 
-  <ul class="mt-8 flex flex-wrap gap-2" aria-label={`${p.name} stack`}>
-    {p.stack.map((s) => <li class="chip">{s}</li>)}
+  <ul class="stack" aria-label={`${p.name} stack`}>
+    {p.stack.map((s) => <li>{s}</li>)}
   </ul>
 
-  <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+  <div class="card-act study-act">
     <a class="btn btn-primary" href={page ? '/#contact' : '#contact'} data-topic={p.slug}>
       {p.ctaType === 'talk' ? 'Talk to me about this' : 'Get in touch'}
     </a>

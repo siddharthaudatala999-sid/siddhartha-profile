@@ -1,15 +1,15 @@
 ---
 const links = [
-  { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'how-i-build', label: 'How I Build' },
+  { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'writing', label: 'Writing' },
 ];
 ---
 
 <nav aria-label="Sections" class="site-nav" data-spy>
-  <div class="mx-auto flex max-w-[780px] items-center gap-1 px-2 sm:px-5">
+  <div class="nav-row">
     <div class="nav-scroll" data-spy-scroller>
       {links.map((l) => <a class="nav-link" href={`#${l.id}`} data-spy-link={l.id}>{l.label}</a>)}
     </div>

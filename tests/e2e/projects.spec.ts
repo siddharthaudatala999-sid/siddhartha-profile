@@ -13,7 +13,7 @@ const dialog = (page: Page, slug: string) => page.locator(`dialog[data-project="
 const opener = (page: Page, slug: string) => page.locator(`a[data-open="${slug}"]`);
 
 test.describe('projects grid', () => {
-  test('desktop: 2x2 grid inside a 960px column, 4 cards in order', async ({ page }) => {
+  test('desktop: 2x2 grid between equal margins, 4 cards in order', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const cards = page.locator('#projects .project-card');
@@ -24,9 +24,10 @@ test.describe('projects grid', () => {
     expect(b[2]!.y).toBeCloseTo(b[3]!.y, 0);
     expect(b[2]!.y).toBeGreaterThan(b[0]!.y + 100);
     expect(b[1]!.x).toBeGreaterThan(b[0]!.x + 100);
-    const section = await page.locator('#projects').evaluate((e) => e.getBoundingClientRect().width);
-    expect(section).toBeLessThanOrEqual(960);
-    expect(section).toBeGreaterThan(900);
+    const title = await page.locator('#projects-h').evaluate((e) => e.getBoundingClientRect().x);
+    expect(b[0]!.x).toBeCloseTo(title, 0); // the cards start under the heading
+    expect(1440 - b[1]!.right).toBeCloseTo(b[0]!.x, 0);
+    expect(b[0]!.x).toBeGreaterThanOrEqual(32);
   });
 
   test('mobile: single column', async ({ page }) => {
@@ -37,25 +38,25 @@ test.describe('projects grid', () => {
     expect(b[1]!.y).toBeGreaterThan(b[0]!.y);
   });
 
-  test('each card: 16:9 preview with fixed ratio, stage badge, Problem/Built/Result, stack tags, actions', async ({ page }) => {
+  test('each card: its own working demo, stage, one sentence, what is built and where it stands, stack, actions', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     for (const slug of SLUGS) {
       const card = page.locator('#projects .project-card').filter({ has: page.getByRole('heading', { name: NAMES[slug] }) });
-      const r = await card.locator('.preview').evaluate((e) => e.getBoundingClientRect());
-      expect(r.width / r.height).toBeCloseTo(16 / 9, 1);
+      await expect(card.locator(`.preview [data-demo="${slug}"]`)).toBeVisible();
       await expect(card.locator('.stage')).toHaveText(/(Stage: )?(POC|Beta|Live)/);
-      await expect(card.locator('dt')).toHaveText(['Problem', 'Built', 'Result']);
+      for (const part of ['.card-line', '.card-built', '.card-now']) await expect(card.locator(part)).toHaveText(/\S.{20,}/);
       expect(await card.locator('ul[aria-label$="stack"] li').count()).toBeGreaterThan(0);
       await expect(card.getByRole('link', { name: /Read case study/ })).toHaveAttribute('href', `/projects/${slug}/`);
       await expect(card.getByRole('link', { name: /Talk to me about this|Follow along/ })).toHaveCount(1);
-      const img = card.locator('img');
-      await expect(img).toHaveAttribute('width', '640');
-      await expect(img).toHaveAttribute('height', '360');
     }
+    // Demos in one row are equally high, so the texts under them start on one line.
+    const h = await page.locator('#projects .preview').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(h[0]!).toBeCloseTo(h[1]!, 0);
+    expect(h[2]!).toBeCloseTo(h[3]!, 0);
   });
 
-  test('preview images cause no layout shift (CLS = 0 for the projects section)', async ({ page }) => {
+  test('the demos cause no layout shift (CLS = 0 for the projects section)', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => document.getElementById('projects')!.scrollIntoView({ behavior: 'instant' }));
     await page.waitForLoadState('networkidle');
@@ -286,11 +287,13 @@ test.describe('/projects/<slug>/ routes', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Siddhartha Udatala' })).toBeVisible();
   });
 
-  test('header badge links reach the routes', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await page.locator('.badge-final a', { hasText: 'Artha AI' }).click();
-    await expect(page).toHaveURL(/\/projects\/artha-ai\/$/);
+  test('each route carries the same working demo as its card', async ({ page }) => {
+    for (const slug of SLUGS) {
+      await page.goto(`/projects/${slug}/`);
+      const demo = page.locator(`main [data-demo="${slug}"]`);
+      await expect(demo).toBeVisible();
+      await expect(demo.locator('input, button').first()).toBeEnabled();
+    }
   });
 
   test('no horizontal overflow at 320 on a route and with the dialog open', async ({ page }) => {

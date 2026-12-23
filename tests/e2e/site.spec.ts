@@ -61,7 +61,7 @@ test.describe('theme persistence and no-FOUC', () => {
     });
     await page.goto('/');
     expect(await page.evaluate(() => (window as unknown as { __atDcl: string }).__atDcl)).toBe('dark');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 9, 11)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(20, 19, 29)');
   });
 
   test('stored light wins over OS dark (mismatch) with no flash', async ({ page }) => {
@@ -85,11 +85,11 @@ test.describe('theme persistence and no-FOUC', () => {
     await expect.poll(() => page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
   });
 
-  test('dark primary button uses #09090B text', async ({ page }) => {
+  test('dark primary button uses #14131D text', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     const c = await page.locator('.btn-primary').first().evaluate((el) => getComputedStyle(el).color);
-    expect(c).toBe('rgb(9, 9, 11)');
+    expect(c).toBe('rgb(20, 19, 29)');
   });
 });
 
@@ -153,7 +153,7 @@ test.describe('PR 2: header, nav and sections', () => {
   test('nav has 5 section links + Contact, no backdrop-filter, sticky', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Sections' });
-    await expect(nav.locator('a')).toHaveText(['About', 'Projects', 'How I Build', 'Experience', 'Writing', 'Contact']);
+    await expect(nav.locator('a')).toHaveText(['Projects', 'How I Build', 'About', 'Experience', 'Writing', 'Contact']);
     const css = await nav.evaluate((el) => ({ f: getComputedStyle(el).backdropFilter, p: getComputedStyle(el).position }));
     expect(css.f).toBe('none');
     expect(css.p).toBe('sticky');
@@ -181,36 +181,6 @@ test.describe('PR 2: header, nav and sections', () => {
     await page.goto('/');
     const hrefs = await page.locator('nav[aria-label="Sections"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     for (const h of hrefs) await expect(page.locator(h)).toHaveCount(1);
-  });
-
-  test('badge: single ≤4.5s cycle settles on the static summary', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
-    const info = await page.evaluate(() => {
-      const els = [...document.querySelectorAll('.badge-item, .badge-final')];
-      const end = (e: Element) => {
-        const s = getComputedStyle(e);
-        return parseFloat(s.animationDelay) + parseFloat(s.animationDuration);
-      };
-      return { ends: els.map(end), iter: els.map((e) => getComputedStyle(e).animationIterationCount), fill: els.map((e) => getComputedStyle(e).animationFillMode) };
-    });
-    expect(Math.max(...info.ends)).toBeLessThanOrEqual(4.5);
-    expect(new Set(info.iter)).toEqual(new Set(['1']));
-    for (const f of info.fill) expect(['forwards', 'both']).toContain(f);
-    await expect(page.locator('.badge-final')).toHaveCSS('visibility', 'visible', { timeout: 6000 });
-    await expect(page.locator('.badge-final')).toHaveText(/Nirman\s*·\s*Artha AI\s*·\s*Niyat/);
-    await expect(page.locator('.badge-anim')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  test('badge: static under prefers-reduced-motion, no layout shift, one line at 320px', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto('/');
-    await expect(page.locator('.badge-final')).toHaveCSS('visibility', 'visible');
-    await expect(page.locator('.badge-item').first()).toHaveCSS('animation-name', 'none');
-    await expect(page.locator('.badge-final')).toHaveCSS('animation-name', 'none');
-    const h = await page.locator('.badge').evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBe(30);
   });
 
   for (const theme of THEMES) {

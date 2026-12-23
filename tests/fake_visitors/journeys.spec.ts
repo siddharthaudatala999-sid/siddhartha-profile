@@ -258,7 +258,6 @@ test.describe('P6: Keyboard-Only / Accessibility Visitor & 4x2 Matrix', () => {
   });
 
   test('local throttled mobile 4G + 4x CPU Core Web Vitals (median of 3 runs)', async ({ browser }) => {
-    test.fail(true, 'F-002: 2.7MB cover image causes ~14.8s mobile 4G LCP (budget < 2.0s; tracked for polish PR)');
     test.setTimeout(90_000);
     const runs: Array<{ lcp: number; cls: number; tbt: number }> = [];
     for (let i = 0; i < 3; i++) {
@@ -305,7 +304,7 @@ test.describe('P6: Keyboard-Only / Accessibility Visitor & 4x2 Matrix', () => {
         scope: 'LOCAL',
         persona: 'P2',
         severity: 'high',
-        summary: `Mobile 4G throttled median LCP is ${localPerf.median.lcp_ms}ms (budget < 2000ms) due to 2.7MB cover WebP.`,
+        summary: `Mobile 4G throttled median LCP is ${localPerf.median.lcp_ms}ms (budget < 2000ms).`,
       });
     }
     expect.soft(localPerf.median.lcp_ms).toBeLessThan(2000);

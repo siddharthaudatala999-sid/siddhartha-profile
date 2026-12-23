@@ -1,0 +1,22 @@
+---
+// The last picture on the homepage: my own photo of a bison herd. Far away by the fence there is a gate; a press puts
+// a magnifier on it. The magnifier shows a sharp cut of the same photo and is only loaded when somebody asks for it.
+import { getImage, Image } from 'astro:assets';
+import field from '../assets/images/field.jpg';
+import gate from '../assets/images/field-gate.jpg';
+
+const near = await getImage({ src: gate, width: 480, height: 480, format: 'webp', quality: 74 });
+---
+
+<figure class="last" data-last>
+  <div class="last-view">
+    <div class="last-in">
+      <Image src={field} alt="A herd of bison grazing on a green plain under a blue sky, with low rocky hills behind." widths={[900, 1440, 2200]} sizes="(min-width: 768px) 100vw, 160vw" format="webp" quality={68} loading="lazy" decoding="async" />
+      <span class="loupe" data-loupe data-src={near.src}></span>
+    </div>
+  </div>
+  <figcaption class="last-cap">
+    <span>My photo. There is a gate in this one too.</span>
+    <button type="button" data-near-btn aria-expanded="false" hidden>Show me</button>
+  </figcaption>
+</figure>

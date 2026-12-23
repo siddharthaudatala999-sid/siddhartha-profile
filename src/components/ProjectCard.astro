@@ -1,5 +1,7 @@
 ---
 import { Image } from 'astro:assets';
+import Demo from './Demo.astro';
+import { DEMOS } from '../lib/demo-math';
 import { DISCLAIMER } from '../lib/compliance';
 import { external } from '../lib/format';
 import type { CollectionEntry } from 'astro:content';
@@ -12,41 +14,30 @@ interface Props {
 const { project: p, linkedin } = Astro.props;
 const follow = p.ctaType === 'follow';
 const followHref = external(linkedin.url) ? linkedin.url : '#contact';
-const rows = [
-  { label: 'Problem', text: p.problem },
-  { label: 'Built', text: p.built },
-  { label: 'Result', text: p.result },
-];
 ---
 
 <article class="project-card" aria-labelledby={`card-${p.slug}-h`}>
   <div class="preview">
-    <Image src={p.previewImage} alt="" width={640} height={360} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+    {DEMOS.includes(p.slug) ? (
+      <Demo slug={p.slug} />
+    ) : (
+      <Image src={p.previewImage} alt="" width={640} height={360} loading="lazy" decoding="async" class="preview-img" />
+    )}
   </div>
-  <div class="flex flex-1 flex-col p-5">
-    <div class="flex items-center justify-between gap-3">
-      <h3 id={`card-${p.slug}-h`} class="text-xl font-semibold">{p.name}</h3>
+  <div class="card-text">
+    <div class="card-head">
+      <h3 id={`card-${p.slug}-h`} class="card-name">{p.name}</h3>
       <span class="stage" data-stage={p.stage}><span class="sr-only">Stage: </span>{p.stage}</span>
     </div>
-
-    <dl class="mt-4 space-y-3">
-      {rows.map((r) => (
-        <div>
-          <dt class="eyebrow">{r.label}</dt>
-          <dd class="mt-0.5 text-[0.9375rem]">{r.text}</dd>
-        </div>
-      ))}
-    </dl>
-
-    {p.metric && <p class="metric mt-4">{p.metric}</p>}
-
-    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label={`${p.name} stack`}>
-      {p.stack.map((s) => <li class="chip">{s}</li>)}
+    <p class="card-line">{p.refuses ?? p.problem}</p>
+    <p class="card-built">{p.built}</p>
+    <p class="card-now">{p.result}</p>
+    {p.metric && <p class="metric">{p.metric}</p>}
+    <ul class="stack" aria-label={`${p.name} stack`}>
+      {p.stack.map((s) => <li>{s}</li>)}
     </ul>
-
-    {p.financial && <p class="disclaimer mt-4" data-disclaimer>{DISCLAIMER}</p>}
-
-    <div class="mt-auto flex flex-wrap items-center gap-2 pt-5">
+    {p.financial && <p class="disclaimer" data-disclaimer>{DISCLAIMER}</p>}
+    <div class="card-act">
       <a class="btn btn-primary" href={`/projects/${p.slug}/`} data-open={p.slug}>Read case study<span class="sr-only">: {p.name}</span></a>
       {follow ? (
         <a class="btn" href={followHref} data-topic={p.slug} rel="noopener noreferrer" target={external(linkedin.url) ? '_blank' : undefined}>{p.ctaLabel}<span class="sr-only"> on {p.name}</span></a>
