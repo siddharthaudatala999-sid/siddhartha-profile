@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -238,6 +238,15 @@ describe('PR 4: OG images', () => {
 
   it('emits exactly the five OG images', () => {
     expect(files.filter((f) => f.includes('/og/')).map(rel).sort()).toEqual(pictures.map((p) => `/og/${p}`).sort());
+  });
+
+  it('the address of the old share picture leads to the new one, and no redirect hides a file', () => {
+    const rules = read(join(dist, '_redirects')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/));
+    expect(rules).toContainEqual(['/og/home.png', '/og/home.jpg', '301']);
+    for (const [from, to] of rules) {
+      expect(existsSync(join(dist, from!)), `${from} is a file, the redirect would hide it`).toBe(false);
+      expect(existsSync(join(dist, to!)), `${to} is not in the build`).toBe(true);
+    }
   });
 
   it('every page references its own content-hashed OG image (v = sha256 of the image bytes)', () => {
