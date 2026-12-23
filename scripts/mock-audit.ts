@@ -1,6 +1,6 @@
 // Lists every [MOCK] field path in src/content/profile.yaml.
 //   pnpm mock:audit            -> report, exit 0
-//   pnpm mock:audit --strict   -> exit 1 if any [MOCK] remain (unless ALLOW_MOCK=1, which forces noindex)
+//   pnpm mock:audit --strict   -> exit 1 if any [MOCK] remain (unless ALLOW_MOCK=1, which then forces noindex)
 import { existsSync, readFileSync } from 'node:fs';
 import { parseDocument, isScalar, isMap, isSeq, Scalar, type Node } from 'yaml';
 

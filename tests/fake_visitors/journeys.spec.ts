@@ -61,7 +61,6 @@ test.describe('P1: Skeptical Gen AI Hiring Manager', () => {
   });
 
   test('MV-P1-RESUME-PDF: checks Resume PDF download and flags placeholder [MOCK] if present', async ({ page, request }) => {
-    test.fail(true, 'F-001: public/resume.pdf still contains [MOCK] placeholder (tracked for hotfix PR)');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const resumeLink = page.locator('footer a[href="/resume.pdf"]');

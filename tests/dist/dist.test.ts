@@ -3,7 +3,8 @@ import { gzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
+import { parse, parseDocument, type Node } from 'yaml';
+import { findMocks } from '../../scripts/mock-audit';
 import { ARTHA_DENYLIST, COVALEN_DENYLIST, DISCLAIMER, EMAIL_REGEX, PHONE_REGEX } from '../../src/lib/compliance';
 import { dist, distFiles, read, root, TEXT_EXT } from '../helpers';
 import { scanPdf } from '../pdf';
@@ -201,6 +202,13 @@ describe('JS budget & headers', () => {
       .map((l) => l.trimEnd())
       .filter((l) => l.length > 0 && !l.startsWith('#') && !/^\s/.test(l));
     expect(new Set(patterns).size, 'Duplicate path rule in dist/_headers').toBe(patterns.length);
+  });
+
+  it('is hidden from search engines exactly while a placeholder is left (D12)', () => {
+    const everywhere = /^\/\*\n((?:[ \t]+.*\n)+)/m.exec(read(join(dist, '_headers')))![1]!;
+    const left = findMocks(parseDocument(readFileSync(join(root, 'src/content/profile.yaml'), 'utf8')).contents as Node).length > 0
+      || readFileSync(join(root, 'public/resume.pdf')).includes('[MOCK]');
+    expect(/X-Robots-Tag: noindex/.test(everywhere)).toBe(left);
   });
 
   it('declares color-scheme and a preloaded font', () => {
